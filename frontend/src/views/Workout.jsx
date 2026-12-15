@@ -31,6 +31,10 @@ import Media from '../components/Media.jsx'
 import WorkoutScrollAnchor from '../components/WorkoutScrollAnchor.jsx'
 import WorkoutChips from '../components/WorkoutChips.jsx'
 import { filmSetSheet, SetVideoBadge, ActiveSetVideo } from '../components/SetVideo.jsx'
+import { formCheckSheet } from '../components/FormCheck/FormCheckSheet.jsx'
+import { FormCheckBadge } from '../components/FormCheck/FormCheckBadge.jsx'
+import { patternOfExercise } from '../lib/form/flow.js'
+import { poseSupport } from '../lib/pose/support.ts'
 import { setVideoOf, filmTarget } from '../lib/set-videos.js'
 import { fmtClip } from '../lib/media-refs.js'
 import { supersetMeta } from '../lib/superset-meta.js'
@@ -629,6 +633,18 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
   // Settings → Modules → Effort off: no cardio chip either (the set menu keeps its row).
   const effortOn = isOn(S, 'effort')
   const filmAt = videosOn ? filmTarget(entry) : -1
+  // Form Check is a module too (off by default), and needs a browser that can run the tracker.
+  const formOn = isOn(S, 'formcheck') && poseSupport().ok
+  // The set to check from the exercise menu: the last work set done, else the first work set.
+  const checkAt = !formOn ? -1 : (() => {
+    const work = entry.sets.map((r, i) => [r, i]).filter(([r]) => !isWarmupRow(r))
+    const done = work.filter(([r]) => r.done)
+    return (done.length ? done[done.length - 1] : work[0])?.[1] ?? -1
+  })()
+  const checkSet = i => {
+    const at = setSpanAt(entry.sets, i)[0]
+    formCheckSheet({ at: { entry: entryIdx, set: at }, exId: entry.id, pattern: patternOfExercise(ex).pattern, title: t('Check form: {0}', exerciseNameText(ex)) })
+  }
   const setTitle = (s, i) => isWarmupRow(s) ? t('Warm-up') : sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i))
   // A timed per-side hold is one set over two rows; its video sits on the first of them.
   const filmSet = i => {
@@ -670,6 +686,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
           // Your own form video of the set about to be done (lib/set-videos.js filmTarget). Under
           // More here: the set's own menu has it on show, one tap from the set number.
           filmAt >= 0 && { icon: 'camera', label: t('Film a set'), sub: setTitle(entry.sets[filmAt], filmAt), onClick: () => filmSet(filmAt) },
+          checkAt >= 0 && { icon: 'figureStrength', label: t('Check form'), sub: setTitle(entry.sets[checkAt], checkAt), onClick: () => checkSet(checkAt) },
           onNoProg && { icon: 'chartLineSlash', label: t('Don’t count for progression'), sub: t('This exercise, this session only'), on: entry.noProg === true, onClick: () => onNoProg(entry.noProg !== true) },
         ] },
       ] },
@@ -780,6 +797,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
           !videosOn ? null : video
             ? { icon: 'play', label: t('Watch your video'), sub: video.dur != null ? fmtClip(video.dur) : undefined, onClick: () => setVideoAt(spanStart) }
             : { icon: 'camera', label: t('Film this set'), sub: t('Check your form later'), onClick: () => filmSet(i) },
+          formOn && !warm && mode === 'reps' && { icon: 'figureStrength', label: s.fc ? t('Check form again') : t('Check form'), sub: s.fc ? t('Form score {0}', s.fc.score) : t('Film a set and get a score'), onClick: () => checkSet(i) },
           // A word about this one set (lib/set-notes.js), kept with the workout.
           { icon: 'note', label: noteHere ? t('Edit note') : t('Note'), sub: noteHere || t('A word about this set'), onClick: () => setNoteSheet(entryIdx, spanStart, warm ? t('Warm-up') : t('Set {0}', setNumOf(s, i))) },
           // A colour of your own for this set (lib/set-tags.js): up here once the set has one, under
@@ -1125,6 +1143,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
             {videosOn && <SetVideoBadge m={setVideoOf(s)} open={videoAt === i} onToggle={() => setVideoAt(videoAt === i ? null : i)} />}
             {videosOn && videoAt === i && <ActiveSetVideo m={setVideoOf(s)} at={{ entry: entryIdx, set: i }} label={setTitle(s, i)} refilmTitle={t('Film {0}', setTitle(s, i))} />}
           </>}
+          {!pairTail && s.fc && formOn && <FormCheckBadge fc={s.fc} onOpen={() => checkSet(i)} />}
           {/* Drop-sets and rest-pause bursts extend this same row — no long rest, no new set.
               A planned exercise arrives with these already filled in (applyIntensifierPlan);
               every value here is just as editable as the main row's own weight/reps. */}

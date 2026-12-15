@@ -6,7 +6,9 @@
 // THE RULES
 //   - One source of truth: every view asks isOn(S, id), never S.modules directly.
 //   - S.modules is { [id]: boolean }, only the choices someone made. A missing key is on, so a
-//     profile from before 1.4.4 keeps every surface it had. The one exception is the gym check-in,
+//     profile from before 1.4.4 keeps every surface it had. The exception is a module marked
+//     `defaultOff` (Form check, which downloads a model and uses the camera): it is off until
+//     someone switches it on, so an update never turns it on by itself. The one exception is the gym check-in,
 //     which had a switch of its own before (S.checkIn): until Modules decides, that one does.
 //   - Off hides the module's surfaces (cards, Stats parts, Settings pages and rows, search hits,
 //     notifications, widget fields) and pauses what it would send (health sync, the watch, the
@@ -30,6 +32,8 @@ export const MODULES = [
     desc: 'Beginner to Elite for your main lifts, measured against your body weight.' },
   { id: 'videos', group: 'training', icon: 'camera', tint: 'var(--teal)', title: 'Form videos',
     desc: 'Film a set and watch it back right under the row.' },
+  { id: 'formcheck', group: 'training', icon: 'figureStrength', tint: 'var(--green)', title: 'Form check', defaultOff: true,
+    desc: 'Film a set and get a score for your form, rep by rep. The video never leaves your device.' },
   { id: 'watch', group: 'training', icon: 'watch', tint: 'var(--grey)', title: 'Watch',
     desc: 'Log sets from your wrist on an Apple Watch, Wear OS, Garmin or Zepp watch.' },
   { id: 'checkin', group: 'training', icon: 'qr', tint: 'var(--blue)', title: 'Gym check-in',
@@ -84,6 +88,8 @@ export function isOn(S, id) {
   if (typeof v === 'boolean') return v
   // Before 1.4.4 the check-in had its own switch in Look & Home; it decides until Modules does.
   if (id === 'checkin') return S?.checkIn !== false
+  // A module that is off until chosen (see the rules above); an id this build does not know is on.
+  if (MODULE[id]?.defaultOff) return false
   return true
 }
 

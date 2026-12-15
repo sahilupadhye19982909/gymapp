@@ -12,12 +12,14 @@ describe('modules', () => {
     expect(new Set(MODULE_IDS).size).toBe(MODULE_IDS.length)
   })
 
-  it('a profile from before Modules has every module on', () => {
-    for (const id of MODULE_IDS) expect(isOn({}, id)).toBe(true)
+  it('a profile from before Modules has every module on, except the ones that are off until chosen', () => {
+    for (const id of MODULE_IDS) expect(isOn({}, id), id).toBe(id !== 'formcheck')
     expect(isOn(null, 'body')).toBe(true)
     expect(isOn({ modules: 'junk' }, 'body')).toBe(true)
-    expect(presetOf({})).toBe('all')
-    expect(onCount({})).toBe(MODULE_IDS.length)
+    // "Everything" would not be true with Form check off, so an untouched profile reads as custom.
+    expect(presetOf({})).toBe('custom')
+    expect(presetOf({ modules: { formcheck: true } })).toBe('all')
+    expect(onCount({})).toBe(MODULE_IDS.length - 1)
   })
 
   it('reads an explicit choice, and an unknown id is on', () => {
@@ -69,5 +71,17 @@ describe('modules', () => {
   it('names what a change switches off', () => {
     expect(turnedOff({}, presetModules('training')).sort()).toEqual(['body', 'checkin', 'coach', 'community', 'health', 'integrations', 'motivation', 'seasonal', 'strength', 'videos'])
     expect(turnedOff({ modules: { body: false } }, { body: false, coach: false })).toEqual(['coach'])
+  })
+
+  it('Form check is off for everyone until they switch it on, and a choice sticks', () => {
+    expect(isOn({}, 'formcheck')).toBe(false)
+    expect(isOn({ modules: { body: false } }, 'formcheck')).toBe(false)
+    expect(isOn({ modules: { formcheck: true } }, 'formcheck')).toBe(true)
+    expect(isOn({ modules: { formcheck: false } }, 'formcheck')).toBe(false)
+  })
+  it('"Everything" turns it on and the smaller presets leave it off', () => {
+    expect(presetModules('all').formcheck).toBe(true)
+    expect(presetModules('training').formcheck).toBe(false)
+    expect(presetModules('body').formcheck).toBe(false)
   })
 })

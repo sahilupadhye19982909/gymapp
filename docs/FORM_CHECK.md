@@ -1,0 +1,238 @@
+# Form Check (design)
+
+Status: **design only, no code yet** (phase 1). Everything below is checked against the repo as of
+`1160bc00`. Items marked **Decision needed** are listed again at the end.
+
+Form Check films or picks a video of a set, tracks the body **on the device**, scores each rep
+against checks for the exercise's movement pattern, and keeps only the numbers on the set. The
+AI Coach turns the numbers into a short report. No video, no landmarks and no images ever leave the
+device.
+
+## 1. What already exists (and what it means for us)
+
+| Finding | Consequence |
+|---|---|
+| A module **Form videos** (`id: 'videos'`) already films a set and keeps the *video* on `set.media` (`lib/set-videos.js`, `components/SetVideo.jsx`). The Coach, MCP and exports are deliberately blind to it. | Form Check is a **separate module** (`id: 'formcheck'`, title "Form check") so "keep my videos" and "analyse my form" can be on independently. It reuses the same filming idea (a `<input type=file accept=video/* capture>`; no `getUserMedia`) but never stores the file. If both are on, the results screen offers "Also keep the video" which hands the same `File` to the existing `attachSetVideo`. |
+| `lib/modules.js`: **a missing key means on**. | New modules need a "default off" notion, otherwise every existing install gets it. Add `defaultOff: true` on the module entry and make `isOn` return false when no explicit choice exists. The presets list the modules they turn on; `Everything` uses `MODULE_IDS` (see Decision 2). |
+| Exercises: `catalogue/exercises/<id>.json` has `name`, `bodyPart`, `equipment`, `target`, `secondaryMuscles`, `category`. **922 of 6,554 files are variants** (`{ id, variantOf }`, no name). Custom exercises live in `S.customEx`. | Pattern mapping must resolve `variantOf` first and handle custom exercises (they carry their own target/equipment fields). |
+| Sets are `SetRow` objects in `S.workouts[].entries[].sets[]` (`types/model.ts`), synced as part of the profile document and included in the backup/export. | Storing the result **on the set row** (`set.fc`) gives sync, merge, backup and JSON export for free, exactly like `set.media`. No new server store. |
+| Coach jobs: `api/coach/routes.js` (`POST /api/coach/debrief` etc.), kinds in `api/coach/core/payload.js` `TASKS`, prompts in `api/coach/prompts/*.md` compiled to `core/prompts.js` by `scripts/build-coach-assets.mjs`, schemas in `core/schemas.js`, validators in `core/validate.js`, the loop in `core/pipeline.js`. The phone runs the same core via `lib/coach-local.js`. | Form Check report is a new job kind `formcheck`, going through the same pipeline, validator and single repair round, on server and phone. |
+| `payload.js` is an **allowlist** with a consent screen generated from its categories. Rule 4 of `prompts/common.md`: the Coach does not set day-to-day loads, the progression engine does. | New category `formchecks` (numbers only) on the consent list. The "load call" must be advisory and constrained by the engine (section 7). |
+| MCP: tools are arrays in `mcp/src/*-tools.js` concatenated in `server.js` `ALL_TOOLS`; read tools read the profile from `DATA_DIR` through `state.js`; tests in `mcp/test/`. | New `mcp/src/formcheck-tools.js`, read-only, tested like `bodyweight-tools.test.js`. |
+| `web/Dockerfile` CSP: `script-src 'self' 'sha256-…'` (no `'wasm-unsafe-eval'`), `worker-src 'self'`, `connect-src 'self' https: http:`. | **WebAssembly will be blocked in the web build** until `'wasm-unsafe-eval'` is added to `script-src` (Dockerfile ENV and any copy in `web/nginx.conf.template`/helm/kubernetes/Nix). `worker-src 'self'` is fine if the worker is a bundled file, not a `blob:` worker. |
+| Service worker `public/sw.js` caches the shell and lazy chunks (`scripts/sw-stamp.mjs lazyAssets`); `check-mobile-bundle.mjs` and `bundle-size.mjs` guard bundle size. | WASM and model files must **not** be precached. They load on first use into a cache of their own, and need exemptions or a separate folder in the size checks. |
+| There is **no height field** in the profile (grep: none in `useStore.js`, `measurements.js`, `levels.js`). | Height must be added, as `S.heightCm` (Body module's profile area), synced per key (`lib/sync-merge` PER_KEY and `api/sync-stamps.js`, parity test). Asked once, in the Form Check sheet, if missing. |
+| CONTRIBUTING: dependency-light; new deps "a hard sell". | `@mediapipe/tasks-vision` (Apache-2.0, AGPL-compatible) is the one new frontend dependency, loaded **only inside the worker**, lazily. `api/` gets none. |
+| Locales: 28 packs in `frontend/src/locales/`, keyed by the English string; `check-locales.mjs` and `check-source-strings.mjs --strict` are CI gates. pt-BR inherits from pt. | All new `t()` strings go into every pack. Cue "keys" are therefore the English cue sentences inside `t()`. This is a lot of strings (section 9); budget for it. |
+
+## 2. Architecture
+
+```
+file/camera ──> FormCheckSheet (UI) ──> pose worker ──> landmarks[frame][33]  (memory only)
+                                             │
+                          lib/form/*  (pure, tested on JSON fixtures)
+   calibrate → smooth → reps → phases → checks (data) → score → view detect
+                                             │
+                             FormCheck record (numbers only)
+                          ┌──────────────────┴───────────────┐
+              set.fc on the logged set (synced)      Coach job `formcheck` (numbers only)
+                                                              │ report JSON (validated)
+                                                      set.fc.report, rendered in app
+```
+
+Only the **record** (a few KB) is persisted. The `File`/`Blob`, the object URL and the landmark
+arrays live in component memory for the length of the results screen, then are dropped.
+
+### Files (new unless marked)
+
+Frontend `frontend/src/`:
+
+- `lib/form/` (all pure; each with `*.test.js`, TS where the repo's rule says new files are TS; decide per file, default `.ts`):
+  - `landmarks.ts`: indices (`NOSE=0 … RIGHT_HEEL=30, RIGHT_FOOT_INDEX=32`), visibility helpers.
+  - `calibrate.ts`: px→cm from height.
+  - `smooth.ts`: One-Euro or Savitzky-Golay filter over each landmark track, gap fill by visibility.
+  - `signals.ts`: derived series (joint angles, hip/knee/shoulder heights, torso lean, elbow angle, bar/hand path, hip drift) as named functions the pattern data refers to by name.
+  - `reps.ts`: peak/valley detection with hysteresis on a pattern's main signal; rejects partial wobble, returns `{start, bottom, end}` frame indexes.
+  - `phases.ts`: eccentric / bottom / concentric / top from the main signal's slope, with times in seconds.
+  - `patterns/*.ts`: one **data** file per pattern (section 4) plus `patterns/index.ts` registry.
+  - `exercise-pattern.ts`: exercise → pattern (section 3).
+  - `engine.ts`: runs a pattern's checks over a rep, applies weights, universal checks, per-set aggregation, score.
+  - `view.ts`: camera angle detection (side / front / 45°) from shoulder and hip width vs depth cue.
+  - `record.ts`: builds/normalises the persisted record, size caps, version.
+  - `trend.ts`: compares to previous records of the same exercise (also used by MCP).
+  - `local-report.ts`: no-Coach fallback: top cue, faults ranked.
+  - `fixtures/*.json`: recorded landmark sequences (+ `fixtures/README.md`: how they were recorded).
+- `lib/pose/worker.ts` (module worker), `lib/pose/client.ts` (promise API, progress, cancel, fps), `lib/pose/assets.ts` (paths, model choice "Best"/"Faster").
+- `components/FormCheck/`: `FormCheckSheet.jsx` (hint → pick → progress → results), `Replay.jsx` (canvas skeleton over `<video>`), `SignalChart.jsx`, `RepStrip.jsx`, `ChecksList.jsx`, `ReportCard.jsx`.
+- Touched: `lib/modules.js`, `lib/modules-copy.js`, `views/Workout.jsx` (button in each exercise block and `⋯` menu, next to the existing film button), the history/workout detail in `sheets.jsx`, `views/settings-pages.js` (module search words), `lib/sync-merge*` + `api/sync-stamps.js` (height), `lib/history.js` `NOT_COPIED` (a copied set must not copy its form check), `lib/coach-local.js`.
+- Test harness page for phase 2: `frontend/pose-spike.html` (dev only, not in the production build).
+
+API `api/`:
+- `coach/prompts/formcheck.md`, `coach/core/schemas.js` (`FORMCHECK_SCHEMA`), `coach/core/validate.js` (`validateFormCheck`), `coach/core/payload.js` (kind `formcheck`, category `formchecks`), `coach/core/categories.js`, `coach/routes.js` (`POST /api/coach/formcheck`), `coach/jobs.js` kind handling, `openapi.yaml`.
+
+MCP `mcp/src/formcheck-tools.js`, wired in `server.js`; `mcp/README.md`; `mcp/test/formcheck-tools.test.js`.
+
+Build/deploy: `scripts/fetch-pose-assets.mjs` (downloads and verifies by sha256), `web/Dockerfile` (CSP + copy assets), `frontend/vite.config.js` (worker + asset folder), `frontend/scripts/sw-stamp.mjs` / bundle checks (exemptions), Helm/Kubernetes/Nix CSP copies, `docs/MODULES.md`, `docs/AI_COACH.md`, `docs/MOBILE.md`, `docs/README.md`, `README.md`, `CHANGELOG.md` (phase 7, at release as the repo asks).
+
+## 3. Exercise → pattern
+
+Two layers, both pure and tested (`exercise-pattern.ts`):
+
+1. **Override table** (`id → { pattern, side?, view? }`) for the lifts that matter and for anything the rules get wrong. Seeded with the common compound and isolation lifts.
+2. **Rules** over the resolved exercise (follow `variantOf`; custom exercises use their own fields): normalised lowercase `name` (English) plus `target`, `bodyPart`, `equipment`, `category`. Ordered rules, first match wins, e.g.
+   - `/squat/` (not `/split|bulgarian|pistol|jump/`) → `squat`; `/lunge|split squat|step-?up|pistol/` → `lunge`
+   - `/deadlift|good morning|hip thrust|glute bridge|romanian|rack pull/` → `hinge`
+   - `/\brow\b/` with `bodyPart: back` → `hpull`; `/pull-?up|chin-?up|pull-?down|pulldown/` → `vpull`
+   - `/bench press|push-?up|chest press|dip|fly/` (target pectorals/triceps) → `hpush`; `/overhead|shoulder press|military|push press/` → `vpush`
+   - `target` in biceps/triceps/side delts/rear delts + `/curl|extension|raise|kickback|pushdown/` → `arm`
+   - otherwise `null`: universal checks only (machines, carries, cardio, stretching, yoga, etc.). `category` in `cardio|stretching|yoga|mobility|pilates|rehab` is `unsupported` outright.
+3. A **coverage test** loads the whole catalogue and snapshots counts per pattern, plus a list of 40-60 named exercises that must map to a given pattern. Any rule change that moves a counted bucket must be reviewed. That test, not the exercise count, is how we trust 5,600+ exercises.
+
+Machines (`equipment` leverage machine, cable stack, smith) still get a pattern when the movement is the same, but with a `lowConfidence` flag and fewer checks (no bar-path vs mid-foot).
+
+## 4. Checks are data
+
+A pattern is an object, no branches:
+
+```ts
+{
+  id: 'arm',
+  view: { best: 'side', ok: ['45'], hintKey: 'Put the phone at your side, hip height, 2 m away' },
+  mainSignal: 'elbowAngleMean',           // what rep detection runs on
+  repShape: 'valley-first' | 'peak-first',
+  phases: { ecc: {...}, concentric: {...}, targets: { eccSec: [2, 4], conSec: [1, 2] } },
+  checks: [
+    { id: 'elbow-pinned', signal: 'elbowDriftCm', agg: 'max', op: '<=',
+      warn: 4, fail: 8, weight: 20, cue: 'Keep your elbow tucked at your side' },
+    { id: 'torso-swing', signal: 'torsoLeanRangeDeg', agg: 'max', op: '<=', warn: 8, fail: 15, weight: 25, cue: '…' },
+    { id: 'rom-bottom', signal: 'elbowAngleMax', agg: 'min', op: '>=', warn: 150, fail: 135, weight: 15, cue: '…' },
+    // ...
+  ],
+}
+```
+
+- A check has `signal` (a name in `signals.ts`), an aggregation over the rep (`min|max|range|at:bottom|mean`), a comparison, `warn`/`fail` thresholds, a `weight`, and a `cue` (the English sentence inside `t()`).
+- Result per check per rep: `pass | warn | fail` plus the measured value. **Rep score = 100 − Σ weight × penalty** with penalty 0 / 0.5 / 1 for pass / warn / fail, floored at 0; weights per pattern sum to 100.
+- Per-exercise overrides = a partial pattern merged by `exercise-pattern` (`{ checks: { 'depth': { warn: … } } }`), so "box squat" or "sumo deadlift" are table entries, not code.
+- **Universal checks** (every pattern with reps): concentric and eccentric tempo vs target, ROM consistency across reps (CV of ROM), left/right symmetry (when both sides are visible), form drop-off (score slope rep 1 → last). They run at the set level and add to the set score with their own weights; the pattern's weights are scaled to leave room (e.g. 80 pattern + 20 universal).
+- Thresholds are **first guesses** (kept in one table, with units) to be tuned against real fixtures in phase 3; the doc for each pattern will say where each number came from. This is a coaching aid, not a measurement of injury risk; copy says so and the prompt keeps the existing "pain → see a professional" rule.
+
+Per-pattern check lists exactly as in the brief (squat, hinge, horizontal pull, vertical pull, horizontal/vertical push, arms, lunge). Phase 3 implements `arm` (dumbbell curl) and `hpull` (row) first, on fixtures.
+
+### Calibration
+
+User height H (cm). In the frames where the whole body is visible and the person is upright (hip/knee/ankle angles near straight, all of nose, both heels visibility above 0.6), take the median pixel distance from nose to heel. MediaPipe has no crown point, so use a stored ratio (nose-to-heel ≈ 0.93 H, tuned on fixtures) → `cmPerPx`. When no such frame exists, calibrate from the median **segment-length model** (torso + thigh + shank, in fractions of H) over any visible frames, and mark `calib: 'estimated'`. Distances in checks are then cm; angles need no calibration. Uncalibrated results still score angle-based checks and skip the cm checks (marked "not measured"). Known limit: camera tilt and perspective; the camera hint and view detector warn about the worst cases.
+
+## 5. Pose tracking
+
+- `@mediapipe/tasks-vision` `PoseLandmarker`, `runningMode: 'VIDEO'`, one pose, in a **module Web Worker**. Frames are decoded in the page (an off-screen `<video>` seeked frame by frame, `createImageBitmap`, transferred to the worker). Seeking-based decode is deterministic and works with local files in both WebViews; real-time playback decode is not used.
+- Presets: **Best** = `pose_landmarker_full`, every frame; **Faster** = `pose_landmarker_lite`, sampled to ~15 fps (reps and phases are interpolated back to the source timeline). Output per frame: 33 × `{x,y,z,visibility}` plus a world-landmark set for 3D angles.
+- Assets are **bundled, not CDN**: `fetch-pose-assets.mjs` downloads the WASM files from the npm package and the `.task` models from Google's model bucket (`storage.googleapis.com`, reachable from CI), checks pinned sha256s, and places them under `dist/pose/`. The worker is given absolute same-origin URLs, so the library never reaches out. Spike must confirm in the browser network tab that no request leaves the origin.
+- Size: WASM about 10 MB plus models about 6 MB (lite) and 9 MB (full). They are fetched on first use, cached by a dedicated cache in `sw.js`, and are **not** part of the precache. In the store apps they ship inside the app package (`webDir`), which counts towards store size; in the openGym Offline build they come bundled by design.
+- Device caveats to verify in phase 2/7: WASM + worker in Android System WebView and iOS WKWebView (Capacitor serves from `https://localhost` / `capacitor://localhost`; module workers and WASM need recent WebView versions, the minimum OS versions in `docs/MOBILE.md` must be compared); `capture` on the iOS and Android file inputs (the existing form-video flow already depends on this); `NSCameraUsageDescription` / Android camera permission already present for the form-video flow (to confirm in `Info.plist` and the manifest); memory limits on long clips (cap the clip length, default 90 s, and the frame size to 640 px on the long edge).
+- Telemetry: none. MediaPipe's library makes no network calls when given local asset URLs; the spike checks this explicitly.
+
+## 6. The persisted record
+
+`set.fc` on the set row (never the video, never landmarks). Target size under 6 KB, enforced in `record.ts`.
+
+```ts
+interface FormCheckRecord {
+  v: 1
+  at: number                      // ms
+  pattern: PatternId | null
+  model: 'full' | 'lite'
+  view: 'side' | 'front' | '45' | 'unknown'; viewOk: boolean
+  calib: 'height' | 'estimated' | 'none'
+  fps: number
+  score: number                   // 0-100 set score
+  reps: Array<{
+    score: number
+    t: [start, bottom, end]       // seconds in the clip
+    phases: { ecc: number; bottom: number; con: number; top: number }   // seconds
+    m: Record<string, number>     // measured values by check id
+    r: Record<string, 0 | 1 | 2>  // 0 pass, 1 warn, 2 fail
+  }>
+  universal: Record<string, { v: number; r: 0 | 1 | 2 }>
+  signal?: number[]               // main signal of the best rep, 60 points, 0-255 quantised (for the chart)
+  report?: CoachFormReport        // section 7, filled when the Coach answers
+}
+```
+
+- A set holds at most one record; filming again replaces it. Cap: 24 per workout, as for set videos.
+- `fc` is synced with the set (merge is field-level on the profile document; confirm in phase 6 that `sync-merge` treats it as an opaque set field like `media`) and appears in the JSON backup and any "export my data". The CSV export is unchanged.
+- No new storage endpoints are needed: this is profile data. The only **new API route** is the Coach job (below).
+- `NOT_COPIED` keeps a copied/duplicated set from carrying a record.
+
+## 7. Coach report
+
+New job kind `formcheck`: `POST /api/coach/formcheck` with `{ workoutId, entry, set, lang }` (server reads `set.fc` from the synced state, the same way a debrief reads the workout), same enqueue/poll/result machinery as `debrief`. On the phone with its own key, `coach-local.js` runs the same core.
+
+**Payload** (allowlist, numbers only, new consent category `formchecks`): the set's logged `w`, `r`, `rir`/`rpe`, the exercise's pattern and name, the record (without the signal), the last N (default 5) records of the same exercise as compact trend rows, the exercise's progression policy and last `stalls` count. No images, no video, no landmarks, no notes.
+
+**Computed locally, not asked of the model** (so the numbers cannot be hallucinated): per-rep scores, phase tables vs targets, fault ranking (weight × severity, with rep indexes and measured vs target), fatigue (rep 1 vs last, slope), trend vs previous (score delta, per-check delta). The model writes the words and makes the judgement calls.
+
+**Report JSON** (`coach_contract: 1`, validated in `validate.js`, schema in `schemas.js`):
+
+```ts
+{ coach_contract: 1,
+  summary: string,                  // 2-3 sentences, cites numbers
+  faults: Array<{ check: string /* must exist in the record */, reps: number[], why: string }>, // ≤ 3, order checked
+  fatigue: string,
+  trend: string,                    // empty if no previous
+  cue: string,                      // exactly one
+  drill: string,                    // exactly one
+  load: 'keep' | 'add' | 'drop', loadWhy: string }
+```
+
+- The validator refuses a fault whose `check` is not in the record or whose reps are out of range, more than one cue/drill, a `load` outside the enum, and anything medical-sounding handled by the existing rules.
+- **Load call vs progression rules:** `prompts/common.md` rule 4 says the progression engine alone sets loads. So `load` is a *recommendation about form-adjusted progression*, and the validator downgrades it: `add` is only allowed when set score ≥ 80, no `fail` checks and (RIR ≥ 1 or unknown); `drop` only when score < 60 or a `fail` on a safety-tagged check; otherwise forced to `keep`. The app shows it as a note and never edits the plan or the next session's weight. (Decision 4.)
+- System prompt (`prompts/formcheck.md`): an experienced, direct personal trainer; reads numbers only; one main cue; "judge the set, never the person"; same pain rule.
+- **Fallback:** on provider failure, an invalid answer after the repair round, a disabled Coach or a guest, `local-report.ts` renders scores, the ranked checks, fatigue and trend, and the top cue is the highest-ranked fault's cue text, translated. The record is saved either way.
+
+## 8. UX flow
+
+1. Exercise block ⋯ menu and a camera button on the set row (when module on and exercise has a pattern or universal-only support): **Check form**.
+2. Sheet step 1: where to put the phone (pattern's `view.hintKey` with a small diagram), "Best / Faster", height prompt if `S.heightCm` is missing.
+3. Step 2: film (native capture input) or pick a video. Step 3: progress bar with fps, cancel. Step 4: warn if detected view differs from the best view; offer to continue.
+4. Results: replay with skeleton, rep score chips, signal chart with rep markers, checks list (pass/warn/fail with measured vs target), cue bar. "Save to this set" writes `set.fc`; the Coach report loads under it if the Coach is on (consent sheet as for any job).
+5. History: the workout detail shows a score chip on sets with `fc` and opens the stored numbers and report. **There is no replay in history**, because the video is not kept; if the user also kept it through the Form videos module, the existing video shows.
+
+## 9. Module, i18n, docs
+
+- Module `formcheck`, group `training`, icon `camera`, `defaultOff`. Gates every surface with `isOn(S, 'formcheck')`. Switching it off hides the buttons and the score chips and keeps the data. Unlike Coach/MCP elsewhere, the MCP tools read the data regardless of the module state (consistent with `docs/MODULES.md`).
+- i18n: every string in `t()`, added to **all 28 packs**; pt-BR fingerprint test applies. Cue sentences are the "cue keys". Expect roughly 150-250 strings (check names, cues, hints, phases, report headings). Unreviewed machine translations would be flagged in the PR for native-speaker review.
+- `docs/MODULES.md` table and developer notes, `docs/AI_COACH.md` (new job and category), `docs/MOBILE.md`, `docs/README.md`.
+
+## 10. MCP tools (read-only)
+
+- `list_form_checks { exercise?, from?, to?, limit? }`: date, exercise, pattern, set score, rep count, weight × reps, RIR.
+- `get_form_check { workout, set }`: the record plus the report text and the ranked faults.
+- `compare_form_checks { exercise, from?, to? }` or `{ a, b }`: score trend, per-check changes, fatigue and tempo drift between dates, using `lib/form/trend.ts` so the app and MCP agree.
+Registered in `server.js` `ALL_TOOLS` (not in `WRITES`), documented in `mcp/README.md`, scoped-token behaviour in the remote server checked in phase 6 (`src/http.js` / `remote.js`).
+
+## 11. Tests
+
+- Pure libs: unit tests beside each file. Engine tests run on JSON **landmark fixtures** (`lib/form/fixtures/`): a few clean and a few faulty reps per pattern, with a README stating origin and licence. Fixtures are recorded by the spike from real clips (needs a clip: see Decision 6).
+- Exercise mapping: coverage snapshot over the full catalogue.
+- Validator: accepts a good report, refuses each class above; the repair loop is covered with the existing fixture CLI (`api/coach/fixture-cli.mjs`).
+- API: route + `openapi-routes.test.js` parity. MCP: tool tests. Frontend: component tests for the sheet with a **stubbed pose client** (no WASM in vitest). Checks CI runs besides suites: `check-locales`, `check-source-strings --strict`, `build-coach-assets --check`, `build-api-docs --check`.
+- Real browser: Playwright spike/e2e of the WASM worker (Chromium is available in this environment; CPU only), and manual notes for iOS/Android WebViews.
+
+## 12. Risks
+
+- Single-camera 2D pose is noisy: depth, bar path and L/R symmetry are only as good as camera placement. We surface `viewOk` and `calib` on every result and prefer "not measured" to a wrong number.
+- Performance on old phones (Best on 60 s of 60 fps video is slow); the Faster mode, clip cap and progress/cancel exist for this.
+- Bundle/store size and CSP are real deploy changes (`wasm-unsafe-eval`), affecting every self-hosted CSP override.
+- AGPL: MediaPipe (Apache-2.0) and the pose models (Apache-2.0) are compatible; their notices go in `NOTICE.md`.
+- Not medical advice; copy and prompt say so.
+
+## 13. Decisions needed before phase 2
+
+1. **Module default.** Off for existing installs is the brief. For *new* profiles: also off (recommended: heavy download, camera use), with the Modules page preset "Everything" turning it on?
+2. **`Everything` preset** includes `formcheck` (recommended), "Just training" and "Training and body" do not.
+3. **New dependency** `@mediapipe/tasks-vision` in `frontend/`, and an asset download step instead of committing about 16 MB of binaries (recommended: download + pinned sha256, cached in CI). Alternative: commit the files with Git LFS.
+4. **Load call**: advisory only and clamped by the rules in section 7 (recommended), versus letting the Coach's call stand.
+5. **CSP**: OK to add `'wasm-unsafe-eval'` to `script-src` by default, with the same change in Helm/Kubernetes/Nix examples?
+6. **Test clip for fixtures.** The sandbox has no sample video and cannot film. Please supply a short clip you filmed (a dumbbell curl and a row, side view, 5-8 reps), or allow me to use a permissively licensed clip from an allowed host. Without one, phase 2 can only prove the worker pipeline on a synthetic or public video, and phase 3 fixtures would be synthetic until real ones replace them.
+7. **Where the work lands.** I cloned the upstream `DuarteSantos8/opengym` read-only to `/home/user/duartesantos8/opengym`; the session has no push access to it or to your fork. To get commits onto your fork I need it attached (`add_repo` with push access) or you pull the branch from here.

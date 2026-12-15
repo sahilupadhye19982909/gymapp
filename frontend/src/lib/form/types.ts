@@ -109,5 +109,5 @@ export interface FormCheckRecord {
   universal: Record<string, { v: number; r: Level }>
   /** The main signal of the best rep, 48 points, quantised to 0..255 between lo and hi. */
   signal?: { lo: number; hi: number; q: number[] }
-  report?: unknown
+  report?: import("./report.ts").FormCheckReport
 }

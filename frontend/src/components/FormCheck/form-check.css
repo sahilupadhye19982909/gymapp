@@ -49,3 +49,6 @@
 .fc-section{margin-top:8px}
 .fc-list{display:flex;flex-direction:column;gap:6px}
 .fc-listrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fc-report{gap:10px}
+.fc-report .fc-check .cue{grid-column:2 / 4}
+.fc-load{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface-2)}

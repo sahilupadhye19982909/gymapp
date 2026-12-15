@@ -240,7 +240,7 @@ export function enqueue(uid, opts) {
     id: crypto.randomBytes(8).toString('hex'),
     uid,
     forgetSeq: forgetSeq.get(uid) || 0,
-    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask' | 'adapt'
+    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask' | 'adapt' | 'formcheck'
     trigger: opts.trigger || 'manual',                // 'manual' | 'scheduled'
     workoutId: opts.workoutId ? String(opts.workoutId).slice(0, 40) : null,
     intake: opts.intake || null,
@@ -258,6 +258,10 @@ export function enqueue(uid, opts) {
     // proposal for this workout from one for a workout that has ended).
     focus: opts.kind === 'adapt' && opts.focus && typeof opts.focus === 'object' ? { entry: opts.focus.entry, reason: opts.focus.reason } : null,
     activeId: opts.kind === 'adapt' && typeof opts.activeId === 'string' ? opts.activeId.slice(0, 64) : null,
+    // A form check report's numbers (core/formcheck.js cleanBrief bounds them) and the set they
+    // belong to, handed back with the answer so the app can put it on that set. In memory only.
+    formcheck: opts.kind === 'formcheck' && opts.formcheck && typeof opts.formcheck === 'object' ? opts.formcheck : null,
+    ref: opts.kind === 'formcheck' && opts.ref && typeof opts.ref === 'object' ? { at: Number(opts.ref.at) || 0, exId: String(opts.ref.exId || '').slice(0, 64) } : null,
     lang: payloadLib.langTag(opts.lang),              // the language the app was showing (#303)
     state: 'queued',
     startedAt: Date.now()
@@ -381,6 +385,7 @@ async function execute(job) {
     workoutId: job.workoutId,
     today: job.today,
     focus: job.focus,
+    formcheck: job.formcheck,
     vitals: job.vitals,
     routines: job.routines,
     web: useWeb,
@@ -391,6 +396,8 @@ async function execute(job) {
     // this person opted in; null otherwise, and the payload then carries no `cohort` at all.
     cohort: (job.kind === 'review' || job.kind === 'debrief') ? cohortForPayload(job.uid) : null
   });
+  // Form checks switched off under What the Coach sees: nothing is read, nothing is sent.
+  if (job.kind === 'formcheck' && !payload.formcheck) return finish(job, { outcome: 'failed', errorClass: 'noformcheck' });
   // The payload is paid for with the instance's key, and it is built from state the client
   // wrote. The builder bounds each field; a payload that is still bigger than any real training
   // history makes is refused here, before a provider is called, rather than sent and billed.
@@ -439,6 +446,7 @@ async function execute(job) {
       ...(kind === 'ask' || kind === 'adapt' ? { prev: waitingProposal(readUser(job.uid).pending) } : {}),
       ...(kind !== job.kind ? { from: job.kind } : {}),
       ...(job.kind === 'adapt' ? { activeId: job.activeId, focus: payload.focus } : {}),
+      ...(job.kind === 'formcheck' ? { ref: job.ref } : {}),
       ...attempt.result
     };
     return finish(job, { outcome: 'ready', pending });

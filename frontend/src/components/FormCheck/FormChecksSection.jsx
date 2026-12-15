@@ -13,6 +13,7 @@ import { formChecksFor, workoutFormChecks, removeSavedFormCheck } from '../../li
 import { trendOf } from '../../lib/form/trend.ts'
 import { Button } from '../ui.jsx'
 import FormCheckResults from './FormCheckResults.jsx'
+import CoachReportCard from './CoachReportCard.jsx'
 import { FormCheckBadge } from './FormCheckBadge.jsx'
 import './form-check.css'
 
@@ -30,7 +31,7 @@ function SavedCheck({ w, entry, set, fc, exId, title, close }) {
   const trend = trendOf(fc, earlier)
   return <div className="fc-sheet">
     <h3>{title}</h3>
-    <FormCheckResults record={fc} trend={trend} />
+    <FormCheckResults record={fc} trend={trend}><CoachReportCard at={fc.at} /></FormCheckResults>
     <Button variant="danger" icon="trash" onClick={() => { update(s => { removeSavedFormCheck(s, w, { entry, set }) }); close() }}>{t('Remove form check')}</Button>
   </div>
 }

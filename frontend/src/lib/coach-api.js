@@ -142,6 +142,13 @@ export const requestPlan = (...a) => asked(_requestPlan)(...a).then(track)
 const _refinePlan = async text => DEMO ? (await demo()).demoRefine(S()) : LOCAL() ? (await local()).localRefine(S(), text) : api('/api/coach/plan', { method: 'POST', body: JSON.stringify({ refine: text, lang: getLang() }) })
 export const refinePlan = (...a) => asked(_refinePlan)(...a).then(track)
 const _requestDebrief = async workoutId => DEMO ? (await demo()).demoDebrief(S(), workoutId) : LOCAL() ? (await local()).localDebrief(S(), workoutId) : api('/api/coach/debrief', { method: 'POST', body: JSON.stringify({ workoutId: workoutId || null, lang: getLang() }) })
+// A written report on one form check (the `formcheck` job). `brief` is lib/form/coach-brief.js:
+// numbers only, never the video. The demo build has no Coach to ask.
+const _requestFormCheck = async (brief, at) => {
+  if (DEMO) throw Object.assign(new Error(t('The demo has no Coach to ask.')), { code: 'invalid' })
+  return LOCAL() ? (await local()).localFormCheck(S(), brief, at) : api('/api/coach/formcheck', { method: 'POST', body: JSON.stringify({ formcheck: brief, at, lang: getLang() }) })
+}
+export const requestFormCheck = (...a) => asked(_requestFormCheck)(...a).then(track)
 export const requestDebrief = (...a) => asked(_requestDebrief)(...a).then(track)
 // A question in the chat, answered in words (the `ask` job). The session running here goes along
 // (lib/coach-context.js): the server never holds it.
@@ -308,6 +315,7 @@ export const JOB_ERRORS = {
   get restart() { return t('The server restarted while the Coach was thinking.') },
   get nostate() { return t('The Coach couldn’t read your training data.') },
   get noworkout() { return t('There’s no workout to look at yet. Log one first.') },
+  get noformcheck() { return t('Form checks are switched off under What the Coach sees.') },
   // The refusal at enqueue when the process cannot drop privileges (api/coach/jobs.js). The same
   // words as api/coach/routes.js USER_ERROR.unprivileged; what to fix goes to the admin card.
   get unprivileged() { return t('The Coach is switched off on this instance for safety reasons.') },

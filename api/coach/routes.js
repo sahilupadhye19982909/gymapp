@@ -13,6 +13,7 @@ import * as chatgptPlan from './chatgpt-plan.js';
 import { disconnectSession, PROVIDER as CHATGPT } from './adapters/chatgpt.js';
 import { canDropPrivileges, privilegeRefusal } from './adapters/spawn.js';
 import { DATA_CATEGORIES } from './core/payload.js';
+import { cleanBrief } from './core/formcheck.js';
 import { validateBaseUrl, validateHeaders, baseUrlFor } from './core/providers.js';
 
 // Job failures the user sees, in the app's own voice. The raw provider detail never reaches
@@ -156,6 +157,23 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           today,
           focus: { entry, reason: typeof body.reason === 'string' ? body.reason.slice(0, 16) : 'other' },
           activeId: typeof body.activeId === 'string' ? body.activeId.slice(0, 64) : null
+        });
+        json(res, 202, { job });
+      } catch (e) { failEnqueue(res, e); }
+    },
+
+    // A report on one filmed set (the `formcheck` job): the app sends the numbers it measured and
+    // the set they belong to; nothing else about the set, never a video. The answer is read by the
+    // app and kept on that set, so it is not a proposal anyone decides on.
+    'POST /api/coach/formcheck': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      const brief = cleanBrief(body.formcheck);
+      if (!brief) return json(res, 400, { error: 'the numbers of a form check are required', code: 'invalid' });
+      try {
+        const job = jobs.enqueue(user.id, {
+          kind: 'formcheck', lang: body.lang, formcheck: brief,
+          ref: { at: Number(body.at) || 0, exId: brief.exercise.id || '' }
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }

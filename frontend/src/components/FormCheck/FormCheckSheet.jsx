@@ -9,6 +9,7 @@ import { t } from '../../lib/i18n.js'
 import { Button, Segmented, TextField } from '../ui.jsx'
 import Icon from '../Icon.jsx'
 import FormCheckResults from './FormCheckResults.jsx'
+import CoachReportCard from './CoachReportCard.jsx'
 import { analyseVideo } from '../../lib/pose/client.ts'
 import { poseSupport } from '../../lib/pose/support.ts'
 import { PRESETS, MAX_CLIP_SEC } from '../../lib/pose/assets.ts'
@@ -53,6 +54,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
   const [phase, setPhase] = useState('setup')    // setup | busy | done | error
   const [progress, setProgress] = useState([0, 1])
   const [out, setOut] = useState(null)
+  const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const cam = useRef(null)
   const lib = useRef(null)
@@ -104,7 +106,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
   const save = () => {
     let res
     update(s => { res = w ? attachSavedFormCheck(s, w, at, out.record) : attachFormCheck(s, at, out.record) })
-    if (res === 'added' || res === 'replaced') { toast(t('Form check saved with this set')); close() }
+    if (res === 'added' || res === 'replaced') { toast(t('Form check saved with this set')); setSaved(true) }
     else if (res === 'full') toast(t('That workout already has as many form checks as it can hold.'))
     else { toast(t('That set is gone.')); close() }
   }
@@ -123,12 +125,16 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
 
   if (phase === 'done' && out) return <div className="fc-sheet">
     <h3>{title}</h3>
-    <FormCheckResults record={out.record} video={out.video} detail={out.detail} trend={trend} />
+    <FormCheckResults record={out.record} video={out.video} detail={out.detail} trend={trend}>
+      {saved && <CoachReportCard at={out.record.at} />}
+    </FormCheckResults>
     <div className="fc-actions">
-      <Button variant="primary" icon="check" onClick={save}>{t('Save to this set')}</Button>
-      <Button onClick={() => { URL.revokeObjectURL(url.current); url.current = null; setOut(null); setPhase('setup') }}>{t('Check another clip')}</Button>
+      {saved
+        ? <Button variant="primary" icon="check" onClick={close}>{t('Done')}</Button>
+        : <Button variant="primary" icon="check" onClick={save}>{t('Save to this set')}</Button>}
+      {!saved && <Button onClick={() => { URL.revokeObjectURL(url.current); url.current = null; setOut(null); setPhase('setup') }}>{t('Check another clip')}</Button>}
     </div>
-    <div className="muted small fc-note">{t('Only the scores are saved. The video and the tracking are dropped when you close this.')}</div>
+    <div className="muted small fc-note">{saved ? t('Only the scores are kept. The video and the tracking are dropped when you close this.') : t('Only the scores are saved. The video and the tracking are dropped when you close this.')}</div>
   </div>
 
   return <div className="fc-sheet">

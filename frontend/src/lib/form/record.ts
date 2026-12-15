@@ -4,6 +4,7 @@
 // backup cannot grow the profile or put odd keys in front of the Coach.
 import type { FormCheckRecord, Level, PatternId } from './types.ts'
 import { isPatternId } from './patterns/index.ts'
+import { normaliseReport } from './report.ts'
 
 export const MAX_REPS = 40
 export const MAX_KEYS = 12
@@ -76,7 +77,8 @@ export function normaliseRecord(raw: unknown): FormCheckRecord | null {
     const lo = num(sg.lo, -1e4, 1e4, 1), hi = num(sg.hi, -1e4, 1e4, 1)
     if (q.length >= 8 && lo != null && hi != null) rec.signal = { lo, hi, q }
   }
-  if (raw.report != null) rec.report = raw.report // checked by the Coach validator, not here
+  const report = normaliseReport(raw.report)
+  if (report) rec.report = report
   return rec
 }
 

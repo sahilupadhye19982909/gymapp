@@ -14,6 +14,7 @@ import { glyphStr } from './glyphs.js';
 import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines } from './library.js';
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
+import { cleanBrief } from './formcheck.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
 
 export const CONTRACT = 1;
@@ -627,7 +628,7 @@ export function workoutMeta(S, workoutId) {
  * an HMAC on its instance secret (api/coach/handle.js), the phone draws a random one once and
  * keeps it. Either way it is 16 characters and never the uid.
  */
-export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt'];
+export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt', 'formcheck'];
 // Why someone asks the Coach about an exercise in the middle of a workout (the `adapt` job).
 export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other'];
 export const ADAPT_RECENT = 3;
@@ -658,12 +659,13 @@ export function build(S, opts = {}) {
       ...(opts.web === true && opts.kind === 'ask' ? { web: true } : {})
     },
     coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
-    plan: cleanPlan(S, now)
+    // A form check report reads one set's numbers and that exercise's own plan line, not the plan.
+    plan: opts.kind === 'formcheck' ? null : cleanPlan(S, now)
   };
   // The newer picture (core/context.js): weekly sets and recovery per muscle, the active gym's
   // loading, this month's challenges. Each only when there is something in it; a debrief reads
   // one session and gets none of it.
-  if (opts.kind !== 'debrief') {
+  if (opts.kind !== 'debrief' && opts.kind !== 'formcheck') {
     const muscles = muscleLoad(S, now);
     if (muscles.length && opts.kind !== 'create') p.muscles = muscles;
     const gym = gymOf(S);
@@ -702,14 +704,28 @@ export function build(S, opts = {}) {
   // What the user already turned down, so the Coach does not re-propose it without new
   // evidence (FR-26). Summaries only — the log's full before/after stays on the device.
   // A change to one workout in progress (`adapt`) turned down is about that day, not the plan.
-  const declined = (coach.log || []).filter(e => e && e.kind !== 'adapt')
+  const declined = opts.kind === 'formcheck' ? [] : (coach.log || []).filter(e => e && e.kind !== 'adapt')
     // `why` was the Coach's own sentence, but it comes back from the synced state, which the
     // client writes; it is cut at the length the intake allows a note.
     .flatMap(e => (e.decisions || []).filter(d => d.status === 'rejected').map(d => ({ type: word(d.type, PROFILE_WORD_MAX), why: text(d.why, PROFILE_TEXT_MAX.notes) })))
     .slice(-15);
   if (declined.length) p.previouslyDeclined = declined;
 
-  if (opts.kind === 'debrief') {
+  if (opts.kind === 'formcheck') {
+    // One filmed set, as numbers (core/formcheck.js), with the plan's own line for the exercise so
+    // the load call can sit beside the progression rule that actually decides it. The switch
+    // "Form checks" under What the Coach sees (core/categories.js) governs it: off, nothing is read.
+    const brief = shareOf(S).formchecks ? cleanBrief(opts.formcheck) : null;
+    p.formcheck = brief;
+    if (brief) {
+      const line = list(S.routines).flatMap(r => list(r && r.ex).filter(e => e && typeof e === 'object' && ident(e.id) === brief.exercise.id)
+        .map(e => ({ ...cleanEx(e, custom), ...(!policy(e.prog) && policy(r.prog) ? { prog: r.prog } : {}) })))[0];
+      if (line) p.progression = line;
+      // The Coach reads each exercise's stall picture the same way a debrief does.
+      const stall = aggregates(S, (S.workouts || []).filter(w => w && w.d).slice(-MAX_SESSIONS), custom).exercises.find(e => e.id === brief.exercise.id);
+      if (stall) p.stall = stall;
+    }
+  } else if (opts.kind === 'debrief') {
     // One session, read closely: the workout itself, the last few times the same routine was
     // trained, and the stall picture for the exercises in it. No library — a debrief changes
     // nothing and names nothing new.
@@ -824,7 +840,7 @@ export function build(S, opts = {}) {
       p.userNote = String(opts.refine).slice(0, MAX_NOTE_CHARS);
     }
   }
-  if (opts.kind !== 'debrief' && opts.kind !== 'adapt') {
+  if (opts.kind !== 'debrief' && opts.kind !== 'adapt' && opts.kind !== 'formcheck') {
     const said = conversation(coach, [opts.note, opts.refine]);
     if (said.length) p.conversation = said;
   }

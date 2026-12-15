@@ -88,6 +88,31 @@ export function setFormCheckReport(state, w, at, report, now = Date.now()) {
   return true
 }
 
+/** Where the form check made at `at` (a record's `at`) sits: in the session in progress or a saved
+ *  workout. { w (null for the session in progress), entry, set, row, exId } or null. */
+export function locateCheck(state, at) {
+  const find = w => {
+    for (const [entry, e] of list(isObj(w) ? w.entries : null).entries()) {
+      for (const [set, row] of list(isObj(e) ? e.sets : null).entries()) {
+        if (isObj(row) && isObj(row.fc) && row.fc.at === at) return { entry, set, row, exId: e.id }
+      }
+    }
+    return null
+  }
+  const live = find(state?.active)
+  if (live) return { w: null, ...live }
+  for (const w of list(state?.workouts)) { const hit = find(w); if (hit) return { w, ...hit }; }
+  return null
+}
+
+/** The Coach's report onto the check made at `at`, wherever that set is now (a session finished
+ *  while the Coach was thinking has moved it into History). Returns whether it landed. */
+export function setReportByAt(state, at, report, now = Date.now()) {
+  const hit = locateCheck(state, at)
+  if (!hit) return false
+  return setFormCheckReport(state, hit.w, { entry: hit.entry, set: hit.set }, report, now)
+}
+
 /** Every saved form check of exercise `exId`, oldest first: [{ w, entry, set, d, start, fc }]. The
  *  workout in progress is not history yet. */
 export function formChecksFor(state, exId) {

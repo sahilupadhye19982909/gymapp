@@ -109,6 +109,10 @@ describe('Form Check sheet', () => {
     expect(JSON.stringify(fc)).not.toContain('blob:')
     expect(JSON.stringify(S().active)).not.toMatch(/landmark|"lm"/)
     expect(useUI.getState().toastMsg).toBe('Form check saved with this set')
+    // stays open so the Coach can be asked, until Done
+    expect(useUI.getState().sheets).toHaveLength(1)
+    const done = [...host.querySelectorAll('button')].find(b => b.textContent === 'Done')
+    act(() => { done.click() })
     expect(useUI.getState().sheets).toHaveLength(0)
   })
 

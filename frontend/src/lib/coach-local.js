@@ -115,6 +115,9 @@ export const localRefine = async (S, text) => {
   const pendingCreate = d.pending && d.pending.kind === 'create' ? d.pending : null
   return start(S, 'create', { refine: String(text || '').slice(0, coachLimits(d).maxMessageLen), previous: pendingCreate?.bundle || null, iteration: (pendingCreate?.iteration || 1) + 1 })
 }
+// A written report on one filmed set (the `formcheck` job): the numbers only, and the set they
+// belong to so the answer can be put back on it.
+export const localFormCheck = (S, brief, at) => start(S, 'formcheck', { formcheck: brief || null, ref: { at: Number(at) || 0, exId: String(brief?.exercise?.id || '').slice(0, 64) } })
 export const localDebrief = (S, workoutId) => start(S, 'debrief', { workoutId: workoutId || null })
 export const localAsk = async (S, text, today, vitals, routines) => {
   const d = await loadCoachDevice()
@@ -260,11 +263,17 @@ async function run(S, kind, opts, d, adapter, myJob, seq, signal) {
   // Web research on a chat question, with a provider that can search and the person's switch on.
   const useWeb = kind === 'ask' && !!HTTP_PROVIDERS[d.provider]?.web && S.coach?.web === true
   const payload = payloadLib.build(S, {
-    handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus,
+    handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus, formcheck: opts.formcheck || null,
     vitals: opts.vitals || null, web: useWeb, routines: opts.routines || null,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
   if (seq !== forgetSeq) return
+  // Form checks switched off under What the Coach sees: nothing is read, nothing is sent.
+  if (kind === 'formcheck' && !payload.formcheck) {
+    lastError = { errorClass: 'noformcheck', detail: null }
+    last = { id: myJob.id, kind, outcome: 'failed', errorClass: 'noformcheck', at: Date.now() }
+    return
+  }
   const model = d.model || HTTP_PROVIDERS[d.provider].defaultModel
   // What this endpoint and model needed last time (#804), so a gateway that only takes a
   // simpler request is asked that way first instead of paying for the same 400s every launch.
@@ -337,6 +346,7 @@ async function run(S, kind, opts, d, adapter, myJob, seq, signal) {
     ...(prev !== undefined ? { prev } : {}),
     ...(as !== kind ? { from: kind } : {}),
     ...(kind === 'adapt' ? { activeId: opts.activeId || null, focus: payload.focus } : {}),
+    ...(kind === 'formcheck' ? { ref: opts.ref || null } : {}),
     ...attempt.result
   }
   await saveCoachDevice({ pending, ...(kind === 'review' ? { reviewedAt: Date.now() } : {}) })

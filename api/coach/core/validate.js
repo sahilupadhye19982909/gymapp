@@ -1037,3 +1037,6 @@ export function validateAdapt(data, today, ctx = {}) {
   if (!changes.length) return { ok: true, nochange: true, reading: clampText(data.summary || data.reading || '', 600) };
   return { ok: true, proposal: { summary: clampText(data.summary, 600), changes } };
 }
+
+// The form check report's validator lives with its payload cleaner (core/formcheck.js).
+export { validateFormCheck } from './formcheck.js';

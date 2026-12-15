@@ -194,4 +194,21 @@ export const ADAPT_SCHEMA = {
   required: ['coach_contract']
 };
 
-export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA };
+// A form check report: words around the numbers the app measured (core/formcheck.js).
+export const FORMCHECK_SCHEMA = {
+  type: 'object',
+  properties: {
+    coach_contract: { type: 'integer' },
+    summary: STR,
+    faults: { type: 'array', items: { type: 'object', properties: { check: STR, reps: { type: 'array', items: { type: 'integer' } }, why: STR }, required: ['check', 'why'] } },
+    fatigue: STR,
+    trend: STR,
+    cue: STR,
+    drill: STR,
+    load: { type: 'string', enum: ['keep', 'add', 'drop'] },
+    loadWhy: STR
+  },
+  required: ['coach_contract', 'summary', 'cue', 'load']
+};
+
+export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA, formcheck: FORMCHECK_SCHEMA };

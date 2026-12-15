@@ -24,13 +24,14 @@ const S = () => useStore.getState().S
 const clip = synthClip({ sec: 12.5, frame: t => ({ knee: 178, lean: 2, arm: 3, elbow: 172 - 130 * ph(t, 3) }) })
 const active = () => ({ id: 'live', d: '2026-10-28', start: 1, name: 'Arms', entries: [{ id: '0549', target: { sets: 2, reps: 8 }, sets: [{ w: 10, r: 8, done: true }, { w: 10, r: 8, done: false }] }] })
 
-function renderTop() {
+function renderTop(strict = false) {
   const sheet = useUI.getState().sheets.at(-1)
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
   mounted.push(root)
-  act(() => root.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
+  const el = sheet.render(() => useUI.getState().closeSheet(sheet.id))
+  act(() => root.render(strict ? <React.StrictMode>{el}</React.StrictMode> : el))
   return host
 }
 const settle = async () => { for (let i = 0; i < 10; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)) }) }
@@ -114,6 +115,15 @@ describe('Form Check sheet', () => {
     const done = [...host.querySelectorAll('button')].find(b => b.textContent === 'Done')
     act(() => { done.click() })
     expect(useUI.getState().sheets).toHaveLength(0)
+  })
+
+  it('still finishes when React mounts, unmounts and remounts it (StrictMode in the dev server)', async () => {
+    useStore.setState({ S: { ...S(), heightCm: 175 } })
+    open()
+    const host = renderTop(true)
+    await pick(host)
+    expect(h.analyse).toHaveBeenCalledTimes(1)
+    expect(host.querySelector('.fc-score b')).not.toBeNull()
   })
 
   it('explains a clip with no reps and lets you try again', async () => {

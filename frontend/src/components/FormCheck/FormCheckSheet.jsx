@@ -62,10 +62,14 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
   const url = useRef(null)
   const gone = useRef(false)
 
-  useEffect(() => () => {
-    gone.current = true
-    ctl.current?.abort()
-    if (url.current) URL.revokeObjectURL(url.current)
+  // StrictMode runs an effect, its cleanup and the effect again; the flag has to come back.
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true
+      ctl.current?.abort()
+      if (url.current) URL.revokeObjectURL(url.current)
+    }
   }, [])
 
   const heightCm = parseHeight(heightIn, unit)

@@ -67,8 +67,8 @@ describe('what the Coach sees', () => {
     useStore.setState({ config: { coach: { web: false } } })
     await act(async () => { root.render(<CoachSeesSection />) })
     const sw = [...host.querySelectorAll('[role="switch"]')]
-    expect(sw.map(s => s.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false', 'false'])
-    expect(sw[3].disabled).toBe(true)
+    expect(sw.map(s => s.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false', 'true', 'false'])   // strength, measurements, health, form checks, web
+    expect(sw[4].disabled).toBe(true)
     await act(async () => { sw[2].click() })
     expect(useStore.getState().S.coach.share.health).toBe(true)
   })

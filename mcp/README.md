@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Thirteen read-only tools, and six that write:
+Sixteen read-only tools, and six that write:
 
 | Tool | What it answers |
 |---|---|
@@ -84,6 +84,9 @@ Thirteen read-only tools, and six that write:
 | `muscle_balance` | Which muscles I've trained this week/month/all-time, or between any two dates (`from`/`to`), ranked + which I've neglected. |
 | `get_programme` | My programmes (routines as a block of weeks with %1RM / RPE targets), and which week of the running one I'm in. |
 | `search_exercises` | Which exercise ids match "romanian deadlift" or "rear delt, dumbbell"? The library (built in plus your own) with body part, target and equipment, so a routine the assistant writes uses the exact exercise. |
+| `list_form_checks` | The form checks I filmed on logged sets, newest first: score out of 100, a score per rep, the movement pattern, the worst fault, and whether the Coach wrote a report. Filter by `exercise_id` or dates. Numbers only: the video and the body tracking are never kept, so never shared. |
+| `get_form_check` | One form check in full, by `check_id`: faults ranked by points lost with the worst value against its target, form from the first reps to the last, tempo per rep, every rep's checks, the trend against earlier checks of that exercise, and the Coach's report when there is one. |
+| `compare_form_checks` | Two form checks of one exercise side by side (the latest against the one before by `exercise_id`, or two `check_id`s): score change, which checks got better or worse, fatigue and average tempo. |
 | `list_favourites` | The exercises I starred in the app, in the order I starred them. The app puts them first in its picker, so a routine the assistant builds can start from what I already like. |
 | `log_workout` | *Writes.* "I did dumbbell curls, 12 kg, 12/12/10" → a logged session in your history, on every device. Cardio too: "20 min treadmill at 3.5 mph, incline 7". Needs pairing or a token: [Logging workouts](#logging-workouts). |
 | `create_routine` | *Writes.* "Squat 5 × 5 at 100 kg, plank 3 × 60 s, Tuesdays and Fridays" → a routine in your plan. Also a progression rule (`policy`, for the routine or one exercise), a rep range (`reps_min` to `reps`), supersets (the same `superset` label on neighbouring exercises) and the bands a band exercise starts with (`bands`, by your band names; a weight there is refused, since it would stop the bands from moving up). A `folder` files it in Plan (an existing folder in any case joins it as that one is spelled). Per side (`side`, with `reps` the total of both sides as the app logs it), `bodyweight` (then `weight` is the load added) and the exercise's own weight step (`increment`). Warm-ups (`warmups`): its own sets as `{reps, percent | weight | bar}`, saved as percents of the work weight like the app's "Keep these warm-ups" so they climb with it, or `"auto"` / `"none"`. Training-max rules, per exercise only: `policy: "wendler"` (5/3/1) or `"accumulation"` (accumulation / intensification) with `training_max` and `training_max_increment` in `unit` (without a TM the rule starts from 90 % of the best estimated 1RM), and for accumulation `accumulation_percent`, `intensification_sets`, `intensification_reps`, `intensification_percent` and `intensification_sessions`. A top set and lighter back-off sets with `back_off_percent` (and `back_off_reps`), sets to failure with `sets_to_failure` (`"last"`, `"all"` or set numbers, `[]` for none), and a `note` for the whole routine. |

@@ -112,9 +112,12 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
     ...(noteOf(e.note) ? { note: noteOf(e.note), ...(e.notePin ? { note_pinned: true } : {}) } : {}),
     // How many of its sets have a form video (frontend lib/set-videos.js) — the count only. The
     // videos themselves, their files and their refs never reach a client of this server.
-    ...(formVideos(e) ? { form_videos: formVideos(e) } : {})
+    ...(formVideos(e) ? { form_videos: formVideos(e) } : {}),
+    // How many of its sets have a form check (list_form_checks reads them): the count only.
+    ...(formChecks(e) ? { form_checks: formChecks(e) } : {})
   }
 }
+const formChecks = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + (s && typeof s === 'object' && s.fc && typeof s.fc === 'object' ? 1 : 0), 0) : 0)
 const noteOf = v => (typeof v === 'string' ? v.trim() : '')
 const formVideos = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + setVideosOf(s).length, 0) : 0)
 

@@ -113,7 +113,10 @@ export function presetOf(S) {
   const ids = MODULE_IDS.filter(moduleBuilt)
   for (const p of PRESETS) {
     const want = presetModules(p.id)
-    if (ids.every(id => now[id] === want[id])) return p.id
+    // A module that is off until chosen (Form check) and was never chosen is not a departure from
+    // a preset: an install from before it existed still reads "Everything", not "Custom".
+    const untouched = id => !!MODULE[id]?.defaultOff && typeof S?.modules?.[id] !== 'boolean'
+    if (ids.every(id => now[id] === want[id] || untouched(id))) return p.id
   }
   return 'custom'
 }

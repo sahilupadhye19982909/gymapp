@@ -10,15 +10,18 @@ import { TOOLS } from './tools.js'
 import { WRITE_TOOLS } from './write-tools.js'
 import { ROUTINE_TOOLS } from './routine-tools.js'
 import { BODYWEIGHT_TOOLS } from './bodyweight-tools.js'
+import { FORMCHECK_TOOLS } from './formcheck-tools.js'
 
 export const VERSION = '0.2.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS]
+export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS, ...FORMCHECK_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).
 export const TOOL_NEEDS = {
   list_routines: ['plans', 'view'], get_routine: ['plans', 'view'], preview_session: ['plans', 'view'],
   get_week_plan: ['plans', 'view'], get_programme: ['plans', 'view'],
-  list_workouts: ['workouts', 'view'], get_workout: ['workouts', 'view'], estimate_1rm: ['workouts', 'view'],
+  list_workouts: ['workouts', 'view'], get_workout: ['workouts', 'view'],
+  // Form checks are numbers kept on logged sets, so they come with Workouts.
+  list_form_checks: ['workouts', 'view'], get_form_check: ['workouts', 'view'], compare_form_checks: ['workouts', 'view'], estimate_1rm: ['workouts', 'view'],
   muscle_balance: ['workouts', 'view'], get_bodyweight: ['bodyweight', 'view'],
   get_measurements: ['measurements', 'view'],
   // The library is not the user's data: any token that may see workouts or plans gets it.

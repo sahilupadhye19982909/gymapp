@@ -5,7 +5,7 @@
 .fc-hint .icon{flex:none;margin-top:2px}
 .fc-actions{display:flex;flex-direction:column;gap:8px}
 .fc-note{margin:2px 2px 0;line-height:1.35}
-.fc-warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--text);line-height:1.35}
+.fc-warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--text);line-height:1.35}
 .fc-height{display:flex;gap:8px;align-items:center}
 .fc-height input{width:5.5em;text-align:center}
 .fc-progress{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}
@@ -35,7 +35,7 @@
 .fc-check .nm{font-weight:600}
 .fc-check .val{font-variant-numeric:tabular-nums;opacity:.8;text-align:end}
 .fc-check .cue{grid-column:2 / 4;opacity:.85;line-height:1.35}
-.fc-cue{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,var(--surface-2));line-height:1.35}
+.fc-cue{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface-2);background:color-mix(in srgb,var(--acc) 14%,var(--surface-2));line-height:1.35}
 .fc-cue .icon{flex:none;margin-top:1px;color:var(--acc)}
 .fc-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
 .fc-table th,.fc-table td{padding:4px 6px;text-align:end}

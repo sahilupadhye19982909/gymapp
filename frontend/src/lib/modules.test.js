@@ -16,8 +16,8 @@ describe('modules', () => {
     for (const id of MODULE_IDS) expect(isOn({}, id), id).toBe(id !== 'formcheck')
     expect(isOn(null, 'body')).toBe(true)
     expect(isOn({ modules: 'junk' }, 'body')).toBe(true)
-    // "Everything" would not be true with Form check off, so an untouched profile reads as custom.
-    expect(presetOf({})).toBe('custom')
+   
+    expect(presetOf({})).toBe('all')   // never chosen: not a departure from Everything
     expect(presetOf({ modules: { formcheck: true } })).toBe('all')
     expect(onCount({})).toBe(MODULE_IDS.length - 1)
   })

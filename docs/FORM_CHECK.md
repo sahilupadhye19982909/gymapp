@@ -236,3 +236,38 @@ Registered in `server.js` `ALL_TOOLS` (not in `WRITES`), documented in `mcp/READ
 5. **CSP**: OK to add `'wasm-unsafe-eval'` to `script-src` by default, with the same change in Helm/Kubernetes/Nix examples?
 6. **Test clip for fixtures.** The sandbox has no sample video and cannot film. Please supply a short clip you filmed (a dumbbell curl and a row, side view, 5-8 reps), or allow me to use a permissively licensed clip from an allowed host. Without one, phase 2 can only prove the worker pipeline on a synthetic or public video, and phase 3 fixtures would be synthetic until real ones replace them.
 7. **Where the work lands.** I cloned the upstream `DuarteSantos8/opengym` read-only to `/home/user/duartesantos8/opengym`; the session has no push access to it or to your fork. To get commits onto your fork I need it attached (`add_repo` with push access) or you pull the branch from here.
+
+## 14. Phase 2 spike results
+
+Run on the dev page `frontend/pose-spike.html` (dev server only, not in the production build) in this
+environment's headless Chromium, CPU only, against a 2.2 s 522x294 side-view curl clip.
+
+| Preset | Model | Frames | Model, median per frame | End to end |
+|---|---|---|---|---|
+| Faster | lite, 15 fps grid | 34, person found in 34 | 30 ms | about 21 frames/s |
+| Best | full, 30 fps grid | 67, person found in 67 | 52 ms | about 15 frames/s |
+
+This is a desktop-class CPU with no GPU delegate; phones will differ and are still to be measured (phase 7).
+The landmarks look right: the right elbow angle runs 170, 14, 170 degrees across the clip, one rep.
+
+Findings that change the plan above:
+
+1. **MediaPipe phones home.** The library's JavaScript POSTs usage logs to `https://odml.pa.googleapis.com/v1/log`
+   (on a 60 s timer and when a tracker is closed). The first spike run made that request. That breaks the
+   no-telemetry rule, so the worker installs `lib/pose/offline-guard.ts` first, which refuses every fetch, XHR,
+   beacon and WebSocket that is not same-origin. With it, the run makes **no request off this origin**
+   (checked in the browser; the unit test covers the guard). Any CSP `connect-src` cannot do this job, because
+   the app's own policy allows `https:` for the Coach. Keep the guard, and keep checking the network list in
+   the spike whenever the library is upgraded.
+2. **Module worker needs the module WebAssembly loader.** The default loader uses `importScripts`, which a
+   module worker lacks ("ModuleFactory not set"). `forVisionTasks(base, true)` fixes it, and only
+   `vision_wasm_module_internal.{js,wasm}` is needed, so the other pair is not shipped.
+   Assets are 29 MB in total (wasm 14.7 MB, models 5.8 MB lite and 9.4 MB full), larger than the 16 MB guessed in section 5.
+   Everything under `public/pose/` is copied into every build, so before the feature ships, the Docker and
+   mobile builds need a decision on where these files live (Decision 3 stays open).
+3. **There is no SIMD-free fallback in 1.4.0**: only the one WebAssembly variant ships. Older WebViews without
+   WASM SIMD (Safari before 16.4, and the app's iOS target is 15.5) cannot run Form Check; the module must hide itself there.
+4. H.264 MP4 decodes in Chromium here. The browser does not expose a video's frame rate, so "Best" is a 30 fps
+   seek grid (section 5 says "every frame"; this is the practical equivalent).
+5. Fixture: `frontend/src/lib/form/fixtures/dumbbell-curl-side.landmarks.json` (one rep, from a GPL-3.0 sample clip
+   whose video is not committed). A row clip and clips you filmed are still needed.

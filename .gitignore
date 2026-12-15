@@ -56,3 +56,6 @@ frontend/ios/App/WatchCore/.build/
 /dist/
 .wrangler/
 .taste-skill/
+
+# Pose tracker files, fetched by scripts/fetch-pose-assets.mjs
+frontend/public/pose/

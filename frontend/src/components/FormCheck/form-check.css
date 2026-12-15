@@ -52,3 +52,5 @@
 .fc-report{gap:10px}
 .fc-report .fc-check .cue{grid-column:2 / 4}
 .fc-load{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+
+.fc-detail{display:block;margin-top:4px;font-size:12px;opacity:.7;word-break:break-word;user-select:text}

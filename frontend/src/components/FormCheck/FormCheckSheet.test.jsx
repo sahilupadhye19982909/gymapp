@@ -142,4 +142,15 @@ describe('Form Check sheet', () => {
     await pick(host)
     expect(host.querySelector('[role="alert"]').textContent).toContain('could not read that video')
   })
+
+  it('shows the real reason and where it failed when the tracker crashes', async () => {
+    h.analyse = vi.fn(async () => { throw new Error('Failed to create WebGL canvas context') })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    open()
+    const host = renderTop()
+    await pick(host)
+    const alert = host.querySelector('[role="alert"]').textContent
+    expect(alert).toContain('could not run on this device')
+    expect(alert).toContain('tracker: Failed to create WebGL canvas context')
+  })
 })

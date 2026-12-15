@@ -56,6 +56,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
   const [out, setOut] = useState(null)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
+  const [detail, setDetail] = useState('')   // the raw reason, for a bug report; never contains the video
   const cam = useRef(null)
   const lib = useRef(null)
   const ctl = useRef(null)
@@ -80,7 +81,8 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
     ev.target.value = ''
     if (!file) return
     if (heightCm != null && heightCm !== known) update(s => { s.heightCm = heightCm })
-    setPhase('busy'); setProgress([0, 1]); setError('')
+    setPhase('busy'); setProgress([0, 1]); setError(''); setDetail('')
+    let stage = 'video'
     ctl.current = new AbortController()
     let loaded = null
     try {
@@ -90,6 +92,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
         URL.revokeObjectURL(loaded.url)
         setError(t('That clip is longer than {0} seconds. Film a single set.', MAX_CLIP_SEC)); setPhase('error'); return
       }
+      stage = 'tracker'
       const run = await runFormCheck({
         video: loaded.video, preset, pattern, heightCm: heightCm ?? known, base: import.meta.env.BASE_URL + 'pose/',
         onProgress: (a, b) => { if (!gone.current) setProgress([a, b]) }, signal: ctl.current.signal, analyseVideo
@@ -102,6 +105,8 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
     } catch (e) {
       if (loaded && !url.current) URL.revokeObjectURL(loaded.url)
       if (gone.current || e?.name === 'AbortError') return
+      console.error('form check failed', stage, e)
+      setDetail(`${stage}: ${(e?.name && e.name !== 'Error' ? e.name + ': ' : '')}${String(e?.message || e).slice(0, 160)}`)
       setError(e?.message === 'unreadable' ? ERRORS().unreadable : ERRORS().failed)
       setPhase('error')
     }
@@ -156,7 +161,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
     </div>}
     {heightBad && <div className="small" style={{ color: 'var(--red)' }}>{t('Enter a height between 100 and 250 cm.')}</div>}
     {known == null && <div className="muted small fc-note">{t('Used once to measure distances in centimetres. It stays on this device.')}</div>}
-    {phase === 'error' && <div className="fc-warn" role="alert"><Icon name="info" /><span>{error}</span></div>}
+    {phase === 'error' && <div className="fc-warn" role="alert"><Icon name="info" /><span>{error}{detail && <small className="fc-detail">{detail}</small>}</span></div>}
     <div className="fc-actions">
       <Button variant="primary" icon="camera" disabled={heightBad} onClick={() => cam.current?.click()}>{t('Record a set')}</Button>
       <Button icon="image" disabled={heightBad} onClick={() => lib.current?.click()}>{t('Choose from your videos')}</Button>

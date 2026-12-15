@@ -492,6 +492,8 @@ renders from, so the screen cannot drift from the payload — are:
 | `cohort` (optional) | only with comparison on and your own opt-in: anonymous medians from the other people sharing — never their data, and never yours to them beyond the same medians |
 | `prefs` | unit, language, effort scale |
 | `records`, `measurements`, `health` (switchable) | see "What the Coach reads" above; health is off until switched on |
+| `formchecks` (switchable, on by default) | only when you press Ask the Coach on a saved form check: the numbers of that one set (score, per-rep scores, the checks that failed, fatigue, tempo) and what you logged for it. Never the video, never landmarks. Switch it off under What the Coach sees. |
+
 
 ### Asking before it goes
 
@@ -734,6 +736,19 @@ The App-Store build has no server of its own, so the Coach there is a choice mad
   address or `.local` name, put HTTPS in front of it, or use the first option, whose server
   Coach reaches any `http://` model on its own network. In a browser there is no own-key Coach:
   an `https://` page may not call `http://` addresses, so the web app always uses the server's.
+
+## Form check reports
+
+The Form check module (docs/FORM_CHECK.md) tracks a filmed set on the device and keeps only numbers. The Coach
+never sees more than that. Pressing Ask the Coach on a saved check starts a `formcheck` job
+(`POST /api/coach/formcheck`, on the phone `lib/coach-local.js`): the client sends a short brief
+(`lib/form/coach-brief.js`), the server bounds it again (`api/coach/core/formcheck.js`, `cleanBrief`), and the
+model answers with JSON that is validated: the ranked faults must be ids from the brief, no weights may be named,
+and the keep / add / drop call is clamped by the same rule as everywhere else, so the progression engine
+stays the one that sets loads. A load call is only ever advice. Add needs a score of at least 80, no level 2 fault,
+no safety fault (back rounding or arching) and no big drop-off in the set; drop needs a score under 60 or a safety
+fault. A call that had to be clamped is marked, and its reason is dropped. When the model's answer cannot be validated, the
+report is written locally from the same numbers (`lib/form/local-report.ts`).
 
 ## Off is really off
 

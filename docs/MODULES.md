@@ -21,6 +21,7 @@ cannot be switched off.
 | **Plates and warm-ups** | The plate line under each set (and the plate badge in Focus view), and automatic warm-ups. Warm-ups you planned yourself stay. Your plates, bars and dumbbells in Equipment stay, as they also round weights. |
 | **Strength levels** | The Strength levels card in Stats, the level in an exercise's detail, the About you row. |
 | **Form videos** | Filming a set, the video badge on a set row, the form videos in an exercise's detail. Videos you filmed stay. |
+| **Form check** | The Check form button on an exercise and a set, the form score under a set, the form checks in an exercise's and a workout's detail. **Off until you switch it on**, also for profiles that already exist, because it downloads about 29 MB of tracking files the first time you use it. Checks you saved stay. See [FORM_CHECK.md](FORM_CHECK.md). |
 | **Watch** | The Apple Watch and Zepp OS pages. A paired Apple Watch, Wear OS, Zepp or Garmin watch is told there is nothing to show, as with the watch's own off switch. It stays paired. |
 | **Gym check-in** | The check-in card on Home, the check-in screen with your membership codes, NFC stickers. Your cards stay. Before 1.4.4 this had its own switch in Look & Home, which still counts until you set the module. |
 | **Body** | The body weight card on Home, the Body part of Stats (weight chart, goal, measurements, progress photos) and its Weight 30d figure, the weigh-in before a workout, the measurements and photos screens, the weight block of the widgets, the body weight settings. |
@@ -79,7 +80,7 @@ advice you get or what your own assistant can answer.
 - `frontend/src/lib/modules.js` is the one source of truth: ids, groups, presets, `isOn(S, id)`,
   `presetOf`, `applyPreset`, `setModule`. Views call `isOn`, never `S.modules` directly. Its words
   are in `lib/modules-copy.js`, inside `t()` so the string checks see them.
-- `S.modules` is `{ [id]: boolean }` with only the choices made; a missing key is on. It is a
+- `S.modules` is `{ [id]: boolean }` with only the choices made; a missing key is on, except for a module marked `defaultOff` (Form check). `presetOf` treats a default-off module nobody has chosen as neutral, so an existing profile still reads as Everything. It is a
   per-key field in `lib/sync-merge.js` and `api/sync-stamps.js` (`PER_KEY`).
 - Central gates rather than checks in every view where a helper already decides: `effortOf`
   (history.js), `warmupAutoOf` (warmup-ramp.js), `activeSeason` (seasonal.js), `challengesOn`,

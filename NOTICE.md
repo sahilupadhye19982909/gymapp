@@ -165,6 +165,17 @@ by the Capawesome Team (Robin Genz), a Capacitor wrapper around Google's ML Kit,
 available at <https://www.apache.org/licenses/LICENSE-2.0> and in the package's own `LICENSE` file.
 The decoded string is what openGym keeps; the photo itself is never stored.
 
+## Form check: MediaPipe pose tracking
+
+Form check (docs/FORM_CHECK.md) tracks the body on the device with Google's
+[**MediaPipe Tasks Vision**](https://github.com/google-ai-edge/mediapipe) (`@mediapipe/tasks-vision`, the
+WebAssembly runtime and the PoseLandmarker models `pose_landmarker_lite` and `pose_landmarker_full`), used under the
+**Apache License 2.0** (<https://www.apache.org/licenses/LICENSE-2.0>). `frontend/scripts/fetch-pose-assets.mjs`
+copies the runtime from the package and downloads the two models, checking each against a pinned sha256. The library
+carries a usage logger that would contact Google; openGym blocks every request that leaves the app's own origin
+inside the tracker (`frontend/src/lib/pose/offline-guard.ts`), so nothing is sent. The video is read frame by
+frame in memory and never uploaded or stored.
+
 ## Garmin watches: the Connect IQ Mobile SDK
 
 The phone's link to the openGym Garmin watch app (docs/GARMIN.md) uses Garmin's **Connect IQ

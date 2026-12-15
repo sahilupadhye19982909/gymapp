@@ -717,6 +717,12 @@ npx cap open ios            # opens Xcode (Mac only) → set your signing team, 
 to it (`scripts/catalogue/stage-media.mjs`) and copies the result into both native projects. Re-run
 it after every web-code change before building natively.
 
+`build:mobile` also runs `scripts/fetch-pose-assets.mjs`, which puts the Form check tracker (WebAssembly and two
+pose models, about 29 MB) into `public/pose/`, checked against pinned sha256 sums. The first run needs a network;
+later runs reuse the files. They are bundled, so Form check works in the app with no connection. It needs a
+WebView with WebAssembly SIMD (iOS 16.4 or later, a current Android System WebView); on an older one the
+module hides its button and says why. See [FORM_CHECK.md](FORM_CHECK.md).
+
 > **Heads-up:** after `build:mobile`, `frontend/dist` contains the *mobile* bundle.
 > Run a plain `npm run build` again before deploying `dist` to a server.
 

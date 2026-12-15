@@ -1,7 +1,7 @@
-# Form Check (design)
+# Form Check
 
-Status: **design only, no code yet** (phase 1). Everything below is checked against the repo as of
-`1160bc00`. Items marked **Decision needed** are listed again at the end.
+Status: **implemented** (sections 1 to 14 are the design, checked against the repo as of `1160bc00`;
+section 15 says what was built, how it was verified and what is still open). Where the two differ, section 15 wins.
 
 Form Check films or picks a video of a set, tracks the body **on the device**, scores each rep
 against checks for the exercise's movement pattern, and keeps only the numbers on the set. The
@@ -271,3 +271,50 @@ Findings that change the plan above:
    seek grid (section 5 says "every frame"; this is the practical equivalent).
 5. Fixture: `frontend/src/lib/form/fixtures/dumbbell-curl-side.landmarks.json` (one rep, from a GPL-3.0 sample clip
    whose video is not committed). A row clip and clips you filmed are still needed.
+
+## 15. As built
+
+### What exists
+
+| Part | Where |
+|---|---|
+| Tracker (worker, client, offline guard, asset fetch, support probe) | `frontend/src/lib/pose/`, `frontend/scripts/fetch-pose-assets.mjs` |
+| Analysis: smoothing, calibration, rep finding, phases, checks as data, scoring, trend, record | `frontend/src/lib/form/` (tests beside every file, landmark fixtures in `fixtures/`) |
+| Screens | `frontend/src/components/FormCheck/` (sheet, badge, detail sections, Coach report card) |
+| Module | `lib/modules.js` (`formcheck`, `defaultOff`) |
+| Coach job `formcheck` | `api/coach/core/formcheck.js`, `prompts/formcheck.md`, `POST /api/coach/formcheck` (in `api/openapi.yaml`), on the phone `lib/coach-local.js` |
+| MCP tools | `mcp/src/formcheck-tools.js`: `list_form_checks`, `get_form_check`, `compare_form_checks` |
+| Data | `set.fc` on the logged set: numbers only, about 340 bytes per rep, carried by the normal sync and the JSON export |
+
+Decisions taken (the recommended answers to section 13): off by default and included in the Everything preset; the
+`@mediapipe/tasks-vision` dependency with a pinned-sha256 asset download; the load call is advice only and clamped;
+`'wasm-unsafe-eval'` in the web image's CSP. Nothing was added to `api/`'s dependencies.
+
+### Verified
+
+- Unit and component tests: the pose and form libs, the sheet (including React StrictMode), the report card, the Coach
+  validator and clamp, the MCP tools, the backup round trip. Full suites: frontend 12050 pass, api 1184 pass, mcp 227 pass.
+  The only frontend failures are 2 date-dependent StreakCalendar tests that fail on the untouched upstream too.
+- `tsc`, `check-locales`, `check-source-strings --strict`, `build-coach-assets --check`, `build-api-docs --check`, and the
+  production build (the worker is emitted as its own 156 KB chunk).
+- Real browser (headless Chromium, dev server): Settings module on, open a workout, Check form, enter a height, pick a clip.
+  The sheet tracked the 2.2 s curl clip in about 12 s end to end (including first load of the 29 MB of assets), showed a
+  score with faults, and Save to this set wrote `set.fc` (numbers and the calibration source only, no video, no
+  landmarks). The browser's request list had no request outside the app's own origin.
+  This run found a real bug that unit tests had missed: under StrictMode a guard flag stayed set after the
+  simulated unmount and silently dropped the clip. Fixed, with a regression test.
+
+### Still open
+
+- **Real clips.** The only fixture from a real clip is a single-rep side-view curl from a GPL-3.0 sample video (the video is
+  not committed). Send a curl and a row you filmed (side view, 5 to 8 reps) to replace it and to tune the thresholds.
+  The other patterns are exercised on synthetic landmarks (`lib/form/test-synth.js`).
+- **Phones.** Speed on real iOS and Android hardware, and WebAssembly SIMD on older WebViews, are untested. The module hides
+  itself where `poseSupport()` says no.
+- **Offline on the web.** The service worker caches successful same-origin answers, so the pose files work offline after
+  the first use, but they are not pre-cached at install. The phone apps bundle them.
+- **Build size.** The pose files add about 29 MB to a web image and to each mobile bundle.
+- **Translations.** The 177 new strings exist in every locale pack as English; only the Coach switch-off line is translated.
+- **State growth.** About 0.4 KB per rep per checked set; a workout holds a bounded number of checks.
+- CSP: only `web/Dockerfile` sets a policy, and it carries the change. A reverse proxy that adds its own
+  `script-src` must allow `'wasm-unsafe-eval'` too.

@@ -4,6 +4,15 @@ Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the releas
 GitHub and GitLab are that section, word for word. New work goes under `## Unreleased` until the
 tag. Write it for the people using the app: what changed for them, short, no em dashes.
 
+## Unreleased
+
+**Form check** (new module, off until you switch it on)
+- Film a set, or pick a video, from any exercise in a workout. openGym tracks your body on the phone or in the browser, finds each rep and scores it from 0 to 100 for the movement (squat, hinge, rows, pulldowns, presses, curls and lunges), plus tempo, range of motion, left and right balance and how your form changes through the set.
+- The video and the body points are never uploaded or saved. Only the numbers stay with the set.
+- Ask the Coach for a short report: the faults to fix first, one cue, one drill and whether to keep, add or drop weight. The weight call is advice only.
+- The MCP server gets read-only tools to list and compare your form checks.
+- Needs about 29 MB of tracking files, downloaded once. On the web app the Content Security Policy now allows WebAssembly (`wasm-unsafe-eval`).
+
 ## v1.4.7 (2026-12-13)
 
 **Training max, top sets and sets to failure** (ported from @giulioleuci's engine v2, #823 to #825, thanks @giulioleuci)

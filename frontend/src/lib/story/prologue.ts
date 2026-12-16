@@ -8,6 +8,7 @@
 // that training counts in full (lib/story/level.ts): the prologue is the recap, not a reset.
 import { dayFacts, datedWorkouts, isDay, trainedExercises } from './facts.ts'
 import { weekKey, weekStartOf } from '../format.ts'
+import { isOn } from '../modules.js'
 import type { ISODate, State } from '../../types/model.ts'
 
 export interface StoryState { since?: ISODate }
@@ -23,6 +24,14 @@ export function startStory(s: Partial<State>, today: ISODate): void {
   if (storySince(s) || !isDay(today)) return
   const prev = s.story && typeof s.story === 'object' ? s.story as StoryState : {}
   s.story = { ...prev, since: today }
+}
+
+/**
+ * After a change to the modules (a switch, a preset): when it left Story mode on, the story starts
+ * today, unless it started before. Mutates the draft `s`.
+ */
+export function noteStoryStart(s: Partial<State>, today: ISODate): void {
+  if (isOn(s, 'story')) startStory(s, today)
 }
 
 export interface Prologue {

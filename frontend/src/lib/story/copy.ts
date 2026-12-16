@@ -114,7 +114,7 @@ export function questText(q: Quest): string {
 
 /** A boss as the screen names it: its title and what it takes to win. */
 export function bossText(b: Boss, S?: Partial<State> | null): { title: string; goal: string } {
-  const name = exerciseLabel(b.exId, S) || b.exId
+  const name = exerciseLabel(b.exId, S) || t('Unknown exercise')
   return {
     title: t('The shadow of your {0}', name),
     goal: b.defeated ? t('Defeated!') : t('Beat {0} estimated to win.', estText(b.shadow.est, S)),

@@ -3,7 +3,7 @@ import { addDays, dayFacts, hash, median, recordDays, SET_CAP } from './facts.ts
 import { dayQuest, questBoard, QUEST_XP, weekQuests } from './quests.ts'
 import { XP, STEP, chapterOf, levelFor, levelStart, xpOf, RANKS } from './level.ts'
 import { statsOf, STAT_MAX } from './stats.ts'
-import { bossOf, bossesOf, bossLifts, currentBoss, WINDOW } from './boss.ts'
+import { bossHp, bossOf, bossesOf, bossLifts, currentBoss, WINDOW } from './boss.ts'
 import { prologueOf, startStory, storySince } from './prologue.ts'
 import { storyOf } from './index.ts'
 
@@ -207,6 +207,15 @@ describe('story bosses', () => {
     expect(squat.pct).toBeCloseTo(squat.now.est / squat.shadow.est, 9)
     expect(squat.pct).toBeCloseTo(105 / 110, 2)
     expect(bossOf(S, 'bench', TODAY).defeated).toBe(true)
+  })
+
+  it('a boss’s health runs out over the last tenth below its shadow', () => {
+    const b = (pct, now = true) => ({ pct, now: now ? {} : null, defeated: pct > 1 })
+    expect(bossHp(b(0, false))).toBe(1)
+    expect(bossHp(b(0.8))).toBe(1)
+    expect(bossHp(b(0.95))).toBeCloseTo(0.5, 9)
+    expect(bossHp(b(1))).toBe(0)
+    expect(bossHp(b(1.02))).toBe(0)
   })
 
   it('no shadow, no boss; and nothing in the window is not a win', () => {

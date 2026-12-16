@@ -15,6 +15,8 @@ import { libraryOn } from '../lib/shared-api.js'
 import { MODULES, GROUPS, PRESETS, isOn, presetOf, presetModules, applyPreset, setModule, turnedOff, moduleBuilt } from '../lib/modules.js'
 import { readWatchStatus, readGarminLink } from '../lib/watch-settings.js'
 import { moduleCopy, groupCopy, presetCopy } from '../lib/modules-copy.js'
+import { noteStoryStart } from '../lib/story/prologue.ts'
+import { todayISO } from '../lib/format.ts'
 import { confirmSheet } from '../sheets.jsx'
 import { Section, Row, SelectRow, Switch } from '../components/ui.jsx'
 
@@ -85,10 +87,10 @@ export default function ModulesPage() {
     if (id === 'custom' || id === preset) return
     const next = presetModules(id)
     const off = turnedOff(S, next)
-    change(next, off.length === 1 ? t('Switch off {0}?', mc[off[0]][0]) : t('Switch these off?'), s => applyPreset(s, id))
+    change(next, off.length === 1 ? t('Switch off {0}?', mc[off[0]][0]) : t('Switch these off?'), s => { applyPreset(s, id); noteStoryStart(s, todayISO()) })
   }
   const flip = (id, on) => {
-    if (on) { update(s => setModule(s, id, true)); return }
+    if (on) { update(s => { setModule(s, id, true); noteStoryStart(s, todayISO()) }); return }
     change({ [id]: false }, t('Switch off {0}?', mc[id][0]), s => setModule(s, id, false))
   }
 

@@ -77,3 +77,16 @@ export function bossesOf(S: State | null | undefined, today: ISODate): Boss[] {
 /** The boss you are facing now: the closest one still standing, or null. */
 export const currentBoss = (S: State | null | undefined, today: ISODate): Boss | null =>
   bossesOf(S, today).find(b => !b.defeated) || null
+
+/** How far below the shadow the boss's health bar starts full: 10 %. */
+export const HP_SPAN = 0.1
+
+/**
+ * The boss's health, 0 to 1, for its bar: full while your best in the window is HP_SPAN or more
+ * below the shadow (or you have not trained the lift in it), empty once you beat it.
+ */
+export function bossHp(b: Boss): number {
+  if (b.defeated) return 0
+  if (!b.now) return 1
+  return Math.min(1, Math.max(0, (1 - b.pct) / HP_SPAN))
+}

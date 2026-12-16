@@ -40,6 +40,7 @@ import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
+import { StoryCard } from '../components/StoryCard.jsx'
 import { isOn } from '../lib/modules.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
@@ -338,6 +339,8 @@ export default function Home() {
     </div> },
       // The measurements you track, last reading and a small line each (components/MeasurementsCard.jsx).
       { id: 'measurements', node: on('body') && <MeasurementsCard S={S} /> },
+      // Story mode: rank, chapter, XP and today's quest (lib/story/); opens the story.
+      { id: 'story', node: on('story') && <StoryCard S={S} /> },
       { id: 'streak', node: on('motivation') ? <div className="card tap-host streak-card">
       <SeasonDeco spot="home-streak" />
       {/* in season, a Santa hat on the flame (components/Seasonal.jsx) */}

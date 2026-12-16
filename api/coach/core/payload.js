@@ -15,6 +15,7 @@ import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, i
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
 import { cleanBrief } from './formcheck.js';
+import { cleanStoryBrief } from './story.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
 
 export const CONTRACT = 1;
@@ -628,7 +629,7 @@ export function workoutMeta(S, workoutId) {
  * an HMAC on its instance secret (api/coach/handle.js), the phone draws a random one once and
  * keeps it. Either way it is 16 characters and never the uid.
  */
-export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt', 'formcheck'];
+export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt', 'formcheck', 'story'];
 // Why someone asks the Coach about an exercise in the middle of a workout (the `adapt` job).
 export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other'];
 export const ADAPT_RECENT = 3;
@@ -658,10 +659,16 @@ export function build(S, opts = {}) {
       // The provider can search the web for this answer (a chat question with research on).
       ...(opts.web === true && opts.kind === 'ask' ? { web: true } : {})
     },
-    coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
+    coachProfile: profile && typeof profile === 'object' && opts.kind !== 'story' ? cleanProfile(profile) : null,
     // A form check report reads one set's numbers and that exercise's own plan line, not the plan.
-    plan: opts.kind === 'formcheck' ? null : cleanPlan(S, now)
+    plan: opts.kind === 'formcheck' || opts.kind === 'story' ? null : cleanPlan(S, now)
   };
+  // A Story mode chapter (core/story.js) is told from its own facts and nothing else: no plan, no
+  // profile, no history, no conversation. The brief is everything the scene may draw on.
+  if (opts.kind === 'story') {
+    p.story = cleanStoryBrief(opts.story);
+    return p;
+  }
   // The newer picture (core/context.js): weekly sets and recovery per muscle, the active gym's
   // loading, this month's challenges. Each only when there is something in it; a debrief reads
   // one session and gets none of it.

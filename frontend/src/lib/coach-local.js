@@ -19,7 +19,7 @@
 //     riding into a backup or a sync.
 import * as payloadLib from '../../../api/coach/core/payload.js'
 import { runPipeline } from '../../../api/coach/core/pipeline.js'
-import { waitingProposal } from '../../../api/coach/core/pending.js'
+import { waitingProposal, passes } from '../../../api/coach/core/pending.js'
 import { isDue, FINAL_FAILURES, RETRY_AFTER_MS } from '../../../api/coach/core/due.js'
 import { HTTP_PROVIDERS, baseUrlFor, phoneMayCall } from '../../../api/coach/core/providers.js'
 import anthropic from '../../../api/coach/core/adapters/anthropic.js'
@@ -118,6 +118,9 @@ export const localRefine = async (S, text) => {
 // A written report on one filmed set (the `formcheck` job): the numbers only, and the set they
 // belong to so the answer can be put back on it.
 export const localFormCheck = (S, brief, at) => start(S, 'formcheck', { formcheck: brief || null, ref: { at: Number(at) || 0, exId: String(brief?.exercise?.id || '').slice(0, 64) } })
+// One Story mode chapter told as a scene (the `story` job): the chapter's facts, and its number and
+// fingerprint so the scene can be put back on the chapter as it was.
+export const localStory = (S, brief, sig) => start(S, 'story', { story: brief || null, ref: { n: Number(brief?.chapter?.n) || 0, sig: String(sig || '').slice(0, 64) } })
 export const localDebrief = (S, workoutId) => start(S, 'debrief', { workoutId: workoutId || null })
 export const localAsk = async (S, text, today, vitals, routines) => {
   const d = await loadCoachDevice()
@@ -167,7 +170,7 @@ export async function localResolve(body) {
   const d = await loadCoachDevice()
   // As on the server: a decision about another proposal (late, or resent) settles nothing.
   if (!d.pending || (body?.id && d.pending.id !== body.id)) return { ok: true }
-  await saveCoachDevice({ pending: d.pending?.kind === 'ask' || d.pending?.kind === 'adapt' ? waitingProposal(d.pending.prev) : null })
+  await saveCoachDevice({ pending: passes(d.pending?.kind) ? waitingProposal(d.pending.prev) : null })
   return { ok: true }
 }
 export async function localForget() {
@@ -263,7 +266,7 @@ async function run(S, kind, opts, d, adapter, myJob, seq, signal) {
   // Web research on a chat question, with a provider that can search and the person's switch on.
   const useWeb = kind === 'ask' && !!HTTP_PROVIDERS[d.provider]?.web && S.coach?.web === true
   const payload = payloadLib.build(S, {
-    handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus, formcheck: opts.formcheck || null,
+    handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus, formcheck: opts.formcheck || null, story: opts.story || null,
     vitals: opts.vitals || null, web: useWeb, routines: opts.routines || null,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
@@ -337,7 +340,7 @@ async function run(S, kind, opts, d, adapter, myJob, seq, signal) {
   }
   // A question whose answer is a plan or a change-set (core/ask-actions.js) waits as that kind.
   const as = attempt.kind || kind
-  const prev = as === 'ask' || as === 'adapt' ? waitingProposal((await loadCoachDevice()).pending) : undefined
+  const prev = passes(as) ? waitingProposal((await loadCoachDevice()).pending) : undefined
   if (seq !== forgetSeq) return
   const pending = {
     id: myJob.id, kind: as, createdAt: Date.now(), expiresAt: Date.now() + PENDING_DAYS * 86400000,
@@ -346,7 +349,7 @@ async function run(S, kind, opts, d, adapter, myJob, seq, signal) {
     ...(prev !== undefined ? { prev } : {}),
     ...(as !== kind ? { from: kind } : {}),
     ...(kind === 'adapt' ? { activeId: opts.activeId || null, focus: payload.focus } : {}),
-    ...(kind === 'formcheck' ? { ref: opts.ref || null } : {}),
+    ...(kind === 'formcheck' || kind === 'story' ? { ref: opts.ref || null } : {}),
     ...attempt.result
   }
   await saveCoachDevice({ pending, ...(kind === 'review' ? { reviewedAt: Date.now() } : {}) })

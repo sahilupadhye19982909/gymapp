@@ -150,6 +150,13 @@ const _requestFormCheck = async (brief, at) => {
 }
 export const requestFormCheck = (...a) => asked(_requestFormCheck)(...a).then(track)
 export const requestDebrief = (...a) => asked(_requestDebrief)(...a).then(track)
+// One Story mode chapter told as a scene (the `story` job). `brief` is lib/story/brief.ts: the
+// chapter's numbers and exercise names, nothing else. The demo build has no Coach to ask.
+const _requestStory = async (brief, sig) => {
+  if (DEMO) throw Object.assign(new Error(t('The demo has no Coach to ask.')), { code: 'invalid' })
+  return LOCAL() ? (await local()).localStory(S(), brief, sig) : api('/api/coach/story', { method: 'POST', body: JSON.stringify({ story: brief, sig, lang: getLang() }) })
+}
+export const requestStory = (...a) => asked(_requestStory)(...a).then(track)
 // A question in the chat, answered in words (the `ask` job). The session running here goes along
 // (lib/coach-context.js): the server never holds it.
 // Routines from the library that match the question (lib/routine-library.js), so the Coach can

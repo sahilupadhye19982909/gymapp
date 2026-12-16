@@ -14,6 +14,7 @@ import { disconnectSession, PROVIDER as CHATGPT } from './adapters/chatgpt.js';
 import { canDropPrivileges, privilegeRefusal } from './adapters/spawn.js';
 import { DATA_CATEGORIES } from './core/payload.js';
 import { cleanBrief } from './core/formcheck.js';
+import { cleanStoryBrief } from './core/story.js';
 import { validateBaseUrl, validateHeaders, baseUrlFor } from './core/providers.js';
 
 // Job failures the user sees, in the app's own voice. The raw provider detail never reaches
@@ -174,6 +175,23 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
         const job = jobs.enqueue(user.id, {
           kind: 'formcheck', lang: body.lang, formcheck: brief,
           ref: { at: Number(body.at) || 0, exId: brief.exercise.id || '' }
+        });
+        json(res, 202, { job });
+      } catch (e) { failEnqueue(res, e); }
+    },
+
+    // One Story mode chapter told as a scene (the `story` job, core/story.js): the app sends the
+    // chapter's facts and its plain version, and keeps the scene it gets back on the chapter. Like
+    // a form check report, the answer is read by the app, not a proposal anyone decides on.
+    'POST /api/coach/story': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      const story = cleanStoryBrief(body.story);
+      if (!story) return json(res, 400, { error: 'a chapter to tell is required', code: 'invalid' });
+      try {
+        const job = jobs.enqueue(user.id, {
+          kind: 'story', lang: body.lang, story,
+          ref: { n: story.chapter.n, sig: typeof body.sig === 'string' ? body.sig : '' }
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }

@@ -11,10 +11,11 @@ lines, impact bursts, manga panels), so the module adds no dependencies and no i
 
 Everything comes from the training log (`frontend/src/lib/story/`), the way levels and streaks
 already work. Two devices, a restored backup or an import all tell the same story, and a deleted
-workout takes its part of the story with it. The only thing stored is the day the story started:
+workout takes its part of the story with it. The only things stored are the day the story started
+and, with a Coach, the chapters it told (see "The AI coach" below):
 
 ```js
-S.story = { since: '2026-12-16' }  // a plain profile setting, merged whole
+S.story = { since: '2026-12-16', scenes: { 7: { title, lines, sig, at } } }  // a plain profile setting, merged whole
 ```
 
 Switching the module off and on keeps that day, so the prologue never changes.
@@ -87,6 +88,18 @@ in says it is still being written.
 Without a coach, chapters are written from templates filled with your real numbers. With one set
 up, the coach can rewrite a chapter as a personal scene. The mechanics above never depend on it.
 
+- **What goes out** (`lib/story/brief.ts`): one chapter's facts (number, rank, dates, sessions, work
+  sets, its records by biggest step, the boss fights when it is the current chapter), exercise
+  names instead of ids, its plain text and the chapter before it for tone. Nothing else.
+- **The job** (`api/coach/core/story.js`, prompt `api/coach/prompts/story.md`): the server, or the
+  phone with its own key, bounds the brief again and asks for a title and 2 to 6 short paragraphs.
+  The validator refuses plan changes and any weight that is not one of the chapter's estimates;
+  em dashes are made plain.
+- **Keeping it** (`lib/story/scenes.ts`, `lib/story/coach-scene.ts`): the scene is stored in
+  `S.story.scenes` with the chapter's fingerprint, the 40 newest kept. It shows only while the
+  chapter still reads the same, so the chapter being written asks again after the next session.
+  A scene that arrived while the app was closed is collected when the Story screen opens.
+
 ## Plan
 
 1. Rules and the module switch (this note, `lib/story/`).
@@ -94,3 +107,5 @@ up, the coach can rewrite a chapter as a personal scene. The mechanics above nev
 3. The Story screen and the Home card.
 4. The finish-workout scene and the PR moment.
 5. A story job for the coach, in `api/coach/core/` so the phones run it too.
+
+All five steps are in.

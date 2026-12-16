@@ -119,6 +119,22 @@ if (kind === 'debrief') {
   });
 }
 
+// story: one Story mode chapter told back, with its own numbers echoed so a test can check they
+// arrived. Only the chapter's own estimate is named, the one weight a scene may carry.
+if (kind === 'story') {
+  const st = P.story || {};
+  const rec = (st.records || [])[0];
+  out({
+    coach_contract: 1,
+    title: st.base?.title || `Chapter ${st.chapter?.n ?? '?'}`,
+    lines: [
+      `Chapter ${st.chapter?.n ?? '?'}, rank ${st.chapter?.rank ?? '?'}. The dojo is quiet at dawn.`,
+      `You came back ${st.sessions ?? 0} times for ${st.sets ?? 0} sets.`,
+      rec ? `${rec.exercise} went to ${rec.est} ${st.unit || 'kg'} estimated.` : 'The sensei nods.'
+    ]
+  });
+}
+
 // adapt: a change to the workout in progress, built from the exercise asked about so a test can
 // check the session, the focus and the library all arrived. Pain takes weight off and swaps to the
 // first library candidate; anything else trims a set.

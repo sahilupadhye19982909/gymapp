@@ -211,4 +211,15 @@ export const FORMCHECK_SCHEMA = {
   required: ['coach_contract', 'summary', 'cue', 'load']
 };
 
-export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA, formcheck: FORMCHECK_SCHEMA };
+// A Story mode chapter told as a scene (core/story.js): a title and a few short paragraphs.
+export const STORY_SCHEMA = {
+  type: 'object',
+  properties: {
+    coach_contract: { type: 'integer' },
+    title: STR,
+    lines: { type: 'array', maxItems: 6, items: STR }
+  },
+  required: ['coach_contract', 'title', 'lines']
+};
+
+export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA, formcheck: FORMCHECK_SCHEMA, story: STORY_SCHEMA };

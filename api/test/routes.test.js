@@ -266,6 +266,43 @@ test('a debrief is enqueued as its own kind, and the cohort routes gate on the a
   assert.equal(jobs.status('admin-1').last.errorClass, 'noworkout');
 });
 
+/* ---------- a Story mode chapter (the `story` job) ---------- */
+test('a story chapter is enqueued from its brief, and comes back as a scene for that chapter', async () => {
+  fresh();
+  const jobs = await import('../coach/jobs.js');
+  const { writeState, sampleState } = await import('./helpers.mjs');
+  const { forcePrivilegeVerdict } = await import('../coach/adapters/spawn.js');
+  forcePrivilegeVerdict({ ok: true, dropped: false, why: 'pinned by the test suite' });
+  writeState(process.env.DATA_DIR, 'admin-1', sampleState());
+  jobs.resolvePending('admin-1', { dismissed: true });
+  const { call } = harness();
+
+  const bad = await call('POST /api/coach/story', { story: { chapter: { n: 2, rank: 'E' } } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.code, 'invalid');
+
+  const story = {
+    chapter: { n: 4, rank: 'E', inArc: 4, arc: 'The Dojo Gate', current: true },
+    sessions: 5, sets: 61, unit: 'kg',
+    records: [{ exercise: 'Bench Press', est: 92.5, prev: 90 }],
+    base: { title: 'Chapter 4: The Dojo Gate', lines: ['You came back to the dojo 5 times.'] }
+  };
+  const r = await call('POST /api/coach/story', { story, sig: '4:5:2026-07-20', lang: 'en' });
+  assert.equal(r.status, 202);
+  assert.equal(jobs.status('admin-1').job.kind, 'story');
+  const until = Date.now() + 15000;
+  while (jobs.status('admin-1').job && Date.now() < until) await new Promise(res => setTimeout(res, 25));
+  const s = jobs.status('admin-1');
+  assert.equal(s.pending.kind, 'story', JSON.stringify(s.last));
+  assert.deepEqual(s.pending.ref, { n: 4, sig: '4:5:2026-07-20' });
+  assert.equal(s.pending.scene.title, 'Chapter 4: The Dojo Gate');
+  assert.ok(s.pending.scene.lines.some(l => l.includes('5 times for 61 sets')));
+  assert.ok(s.pending.scene.lines.some(l => l.includes('92.5 kg')));
+  assert.equal('changes' in s.pending, false);
+  assert.equal((await call('POST /api/coach/pending/resolve', { id: s.pending.id, accepted: ['story'] })).status, 200);
+  assert.equal(jobs.status('admin-1').pending, null);
+});
+
 /* ---------- the workout in progress (the `adapt` job), end to end with the fixture provider ---------- */
 test('Ask the Coach mid-workout: the running session goes along, changes come back for that session only', async () => {
   fresh();
@@ -329,7 +366,7 @@ test('an admin can raise the Coach message length past the old 1000-char default
 // translated line for it and a German lifter read "the Coach is not set up on this instance". It
 // names the class now: 'off', the class enqueue's own refusal carries for the same state.
 test('the Coach-off guard names its class beside the words, on every guarded user route', async () => {
-  const guarded = ['GET /api/coach/status', 'POST /api/coach/plan', 'POST /api/coach/review', 'POST /api/coach/debrief', 'POST /api/coach/adapt',
+  const guarded = ['GET /api/coach/status', 'POST /api/coach/plan', 'POST /api/coach/review', 'POST /api/coach/debrief', 'POST /api/coach/adapt', 'POST /api/coach/story',
     'GET /api/coach/cohort', 'POST /api/coach/cohort/share', 'POST /api/coach/pending/resolve'];
   const refusal = { error: 'the Coach is not set up on this instance', code: 'off' };
   const { call } = harness();

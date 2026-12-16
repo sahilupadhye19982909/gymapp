@@ -118,3 +118,11 @@
   letter-spacing:.02em;animation:story-stamp 380ms cubic-bezier(.2,1.6,.4,1) both}
 @keyframes story-burst-lines{from{transform:scale(.6) rotate(0)}to{transform:scale(1.1) rotate(6deg)}}
 @keyframes story-burst-out{0%,75%{opacity:1}100%{opacity:0}}
+
+/* A chapter told by the Coach (views/Story.jsx ChapterBody): a small byline over the scene, and
+   the buttons to ask for one or switch back to the plain version. */
+.story-by{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--rank);font-size:var(--fs-caption);font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em}
+.story-scene-t{font-weight:800;font-style:italic;margin:0 0 8px}
+.story-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px}
+.story-ask .muted{flex-basis:100%}

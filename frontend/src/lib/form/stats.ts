@@ -24,6 +24,8 @@ export interface FormPoint {
 
 export interface ExerciseForm {
   exId: string
+  /** The pattern of its latest check. */
+  pattern: PatternId
   /** Oldest first. */
   points: FormPoint[]
   last: number
@@ -112,7 +114,9 @@ export function allFormChecks(workouts: unknown): Found[] {
 
 function scoreLines(found: Found[]): ExerciseForm[] {
   const by = new Map<string, FormPoint[]>()
+  const patternBy = new Map<string, PatternId>()
   for (const f of found) {
+    patternBy.set(f.exId, f.fc.pattern)
     const pts = by.get(f.exId) || []
     pts.push({ at: f.at, d: f.d, score: f.fc.score, wid: f.wid, entry: f.entry, set: f.set })
     by.set(f.exId, pts)
@@ -122,7 +126,7 @@ function scoreLines(found: Found[]): ExerciseForm[] {
     const scores = points.map(p => p.score)
     const last = scores[scores.length - 1] as number
     out.push({
-      exId, points, last, best: Math.max(...scores), mean: r1(mean(scores)),
+      exId, pattern: patternBy.get(exId) as PatternId, points, last, best: Math.max(...scores), mean: r1(mean(scores)),
       delta: scores.length > 1 ? r1(last - mean(scores.slice(0, -1))) : null
     })
   }

@@ -5,12 +5,14 @@
 import { useMemo, useState } from 'react'
 import { t } from '../../lib/i18n.js'
 import { localReport } from '../../lib/form/local-report.ts'
-import { patternOf } from '../../lib/form/patterns/index.ts'
+import { patternOfRecord } from '../../lib/form/limits.ts'
 import Icon from '../Icon.jsx'
 import Replay from './Replay.jsx'
 import SignalChart from './SignalChart.jsx'
 import RepStrip, { tone } from './RepStrip.jsx'
 import ChecksList from './ChecksList.jsx'
+import { limitsSheet, hasLimits } from './LimitsSheet.jsx'
+import { Button } from '../ui.jsx'
 import './form-check.css'
 
 const mmss = s => { const m = Math.floor(s / 60), r = Math.round(s % 60); return m + ':' + String(r).padStart(2, '0') }
@@ -29,7 +31,7 @@ export const signalOf = rec => {
 export default function FormCheckResults({ record, video, detail, trend, children }) {
   const [rep, setRep] = useState(null)
   const [head, setHead] = useState(null)
-  const p = patternOf(record.pattern)
+  const p = patternOfRecord(record)
   const rpt = useMemo(() => localReport(record), [record])
   const loop = rep != null && record.reps[rep] ? [record.reps[rep].t[0], record.reps[rep].t[2]] : null
   const live = video && detail
@@ -111,6 +113,7 @@ export default function FormCheckResults({ record, video, detail, trend, childre
       <h4>{rep == null ? t('All checks, worst rep') : t('Checks for rep {0}', rep + 1)}</h4>
       <ChecksList record={record} rep={rep} />
       {worstCm && <div className="muted small fc-note">{t('Add your height so distances can be measured in centimetres.')}</div>}
+      {hasLimits(record.pattern) && <Button size="sm" icon="slider" data-fc-limits-open onClick={() => limitsSheet(record.pattern)}>{t('Change the limits')}</Button>}
     </div>
   </div>
 }

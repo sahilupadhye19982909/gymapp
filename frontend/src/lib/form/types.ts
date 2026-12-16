@@ -110,4 +110,7 @@ export interface FormCheckRecord {
   /** The main signal of the best rep, 48 points, quantised to 0..255 between lo and hi. */
   signal?: { lo: number; hi: number; q: number[] }
   report?: import("./report.ts").FormCheckReport
+  /** The person's own limits this set was scored with (limits.ts), only where they differ from
+   *  the built-in checks: a check switched off, or its warn and fail moved. */
+  tuned?: Record<string, { off?: true; warn?: number; fail?: number }>
 }

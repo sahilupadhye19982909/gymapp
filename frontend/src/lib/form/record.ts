@@ -3,8 +3,9 @@
 // what it understands, clamps every number and bounds every list, so a hand-edited or hostile
 // backup cannot grow the profile or put odd keys in front of the Coach.
 import type { FormCheckRecord, Level, PatternId } from './types.ts'
-import { isPatternId } from './patterns/index.ts'
+import { isPatternId, patternOf } from './patterns/index.ts'
 import { normaliseReport } from './report.ts'
+import { cleanPatternTune } from './limits.ts'
 
 export const MAX_REPS = 40
 export const MAX_KEYS = 12
@@ -77,6 +78,8 @@ export function normaliseRecord(raw: unknown): FormCheckRecord | null {
     const lo = num(sg.lo, -1e4, 1e4, 1), hi = num(sg.hi, -1e4, 1e4, 1)
     if (q.length >= 8 && lo != null && hi != null) rec.signal = { lo, hi, q }
   }
+  const tuned = cleanPatternTune(patternOf(pattern as PatternId), raw.tuned)
+  if (Object.keys(tuned).length) rec.tuned = tuned
   const report = normaliseReport(raw.report)
   if (report) rec.report = report
   return rec

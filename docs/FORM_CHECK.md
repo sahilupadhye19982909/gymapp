@@ -283,6 +283,10 @@ Findings that change the plan above:
 | Screens | `frontend/src/components/FormCheck/` (sheet, badge, detail sections, Coach report card) |
 | Stats, Form part | `components/FormCheck/FormStatsCard.jsx` over `lib/form/stats.ts`: score over time per exercise, the most common faults (one exercise or all) and fatigue across the filmed sets of an exercise in a workout. Shown with the module on and at least one saved check; a part of its own (`form`) in `lib/page-layout.js`, movable in Customize like the others |
 | Your limits | `lib/form/limits.ts` and `components/FormCheck/LimitsSheet.jsx`: per pattern, a check can be switched off (one always stays on) or its warn and fail moved, within bounds per unit and kept in order. Stored as `S.formLimits` (only what differs, a plain synced setting), merged over the pattern before `analyse`. The record keeps the tune it was scored with (`fc.tuned`), and the results, the local report, the Coach brief and the MCP tools read the record against it, so an old check still explains itself after the limits change |
+| Live coach | `components/FormCheck/LiveCheck.jsx` over `lib/pose/live.ts` (camera frames to the pose worker, dropping frames while it is busy), `lib/form/live-coach.ts` (re-runs `analyse` on the frames so far, every half second or less often in long sets, and tells each finished rep once with its score and costliest fault) and `lib/form/framing.ts` (whole body in view, distance, side or front, held over a second). Front camera by default, mirrored, a countdown, voice through `lib/speech.js`, a 90 s limit. "Finish set" runs `analyse` once more; the record carries `live: true` and is saved like a filmed one. No video is recorded |
+| Tracking speed | `lib/pose/device-speed.ts`: per device, the measured ms per frame of each model and whether the GPU delegate worked (`og_pose_speed` in local storage). The worker tries the GPU delegate first and falls back to the CPU. Auto quality picks Faster where the full model took over 110 ms a frame; the live coach starts on the light model until a run shows the full one keeps up |
+| Steadier input | `lib/pose/frame-signature.ts`: a 24 by 24 grey signature per frame; frames that barely changed reuse the last landmarks (at most 2 in a row), and a clip whose first frames are blank throws `undecodable` (an HEVC clip the WebView cannot decode). `lib/form/smooth.ts` drops single-frame spikes and fills gaps up to the limit along a curve (cubic Hermite, clamped) |
+| 3D angles | The world landmarks (metres, hip-centred) are kept per frame. Joint angles (elbow, knee, hip, shoulder, body line) use them when the clip is filmed from the front or at 45 degrees, where the 2D angle is foreshortened; the side view keeps 2D. The record says so with `in3d: true` |
 | Module | `lib/modules.js` (`formcheck`, `defaultOff`) |
 | Coach job `formcheck` | `api/coach/core/formcheck.js`, `prompts/formcheck.md`, `POST /api/coach/formcheck` (in `api/openapi.yaml`), on the phone `lib/coach-local.js` |
 | MCP tools | `mcp/src/formcheck-tools.js`: `list_form_checks`, `get_form_check`, `compare_form_checks` |
@@ -306,7 +310,14 @@ Decisions taken (the recommended answers to section 13): off by default and incl
   This run found a real bug that unit tests had missed: under StrictMode a guard flag stayed set after the
   simulated unmount and silently dropped the clip. Fixed, with a regression test.
 
+- Live coach (headless Chromium with a fake camera): the camera opened, the worker came up on the GPU delegate with the
+  light model, the framing help said "Step into the picture." (no person in the test pattern), the countdown ran, and
+  Finish set reported that no one was tracked. Component tests replay a synthetic curl through the real coach, engine
+  and store: reps are told and spoken, the saved record carries `live: true` and no landmarks.
+
 ### Still open
+
+- **Live coach on phones.** Frame rate and heat on real phones are untested; the light model is the starting point.
 
 - **Real clips.** The only fixture from a real clip is a single-rep side-view curl from a GPL-3.0 sample video (the video is
   not committed). Send a curl and a row you filmed (side view, 5 to 8 reps) to replace it and to tune the thresholds.
@@ -316,7 +327,7 @@ Decisions taken (the recommended answers to section 13): off by default and incl
 - **Offline on the web.** The service worker caches successful same-origin answers, so the pose files work offline after
   the first use, but they are not pre-cached at install. The phone apps bundle them.
 - **Build size.** The pose files add about 29 MB to a web image and to each mobile bundle.
-- **Translations.** The 177 new strings exist in every locale pack as English; only the Coach switch-off line is translated.
+- **Translations.** The Form check strings exist in every locale pack as English; only the Coach switch-off line is translated.
 - **State growth.** About 0.4 KB per rep per checked set; a workout holds a bounded number of checks.
 - CSP: only `web/Dockerfile` sets a policy, and it carries the change. A reverse proxy that adds its own
   `script-src` must allow `'wasm-unsafe-eval'` too.

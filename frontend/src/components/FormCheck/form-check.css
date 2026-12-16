@@ -71,3 +71,19 @@
 .fc-lim-row .measure-input{height:40px;background:var(--surface-3)}
 .fc-lim-row .measure-input .num{font-variant-numeric:tabular-nums}
 .fc-lim-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:28px}
+/* The live coach (LiveCheck.jsx) */
+.fc-live-stage{max-height:none;min-height:30vh;align-items:center}
+.fc-live-box{position:relative}
+.fc-live-box video{display:block}
+.fc-live-stage video{max-height:62vh}
+.fc-live-stage.mirror video,.fc-live-stage.mirror canvas{transform:scaleX(-1)}
+.fc-live-count{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-weight:700;color:#fff;text-shadow:0 2px 12px #000a}
+.fc-live-hud{position:absolute;inset:auto 10px 10px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+.fc-live-reps{display:flex;flex-direction:column;align-items:center;padding:6px 14px;border-radius:14px;background:#000a;color:#fff}
+.fc-live-reps b{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.fc-live-reps span{font-size:12px;opacity:.8}
+.fc-live-rep{flex:1;font-size:15px;display:flex;align-items:center;gap:10px;max-width:70%;padding:8px 12px;border-radius:14px;background:#000a;color:#fff;line-height:1.3}
+.fc-live-rep b{font-size:28px;font-variant-numeric:tabular-nums}
+.fc-live-frame{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);background:color-mix(in srgb,var(--orange) 14%,var(--surface-2));line-height:1.35}
+.fc-live-frame.ok{background:var(--surface-2);background:color-mix(in srgb,var(--green) 16%,var(--surface-2))}
+.fc-live-tools{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}

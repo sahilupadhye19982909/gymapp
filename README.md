@@ -319,13 +319,27 @@ browser. These are the next steps, roughly in order of value.
   patterns were checked on synthetic landmarks. Clips of curls, rows, squats, deadlifts and presses, filmed from the side, are the most useful thing anyone can contribute.
 - A front-view mode for what a side view cannot see, such as knees caving in and left and right balance.
 - Better scale: calibrate from a known object (a plate, a door frame) as well as from your height.
-- Bar path for barbell lifts, and depth from the 3D landmarks instead of the 2D image alone.
+- Bar path for barbell lifts. ~~Depth from the 3D landmarks instead of the 2D image alone.~~ Done for joint angles when the
+  camera is in front or at 45 degrees; a side view keeps the 2D angles the limits were tuned on. Single-frame spikes
+  are dropped and short gaps are filled along a curve.
+
+**Real time**
+- ~~A live coach: the camera with your skeleton on it, a rep counter, and a score and one cue after each rep, on screen
+  and out loud.~~ Done: "Live coach" in a form check's setup. "Finish set" runs the same full analysis as a filmed
+  clip and saves it with the set; no video is recorded.
+- Count reps and score them during a normal set without opening the sheet, and log the reps it counted.
 
 **On the phone**
-- Measure speed on real iPhones and Android phones, then pick Best or Faster automatically per device.
-- Try the GPU delegate where the WebView supports it, and track fewer frames in the quiet parts of a clip.
-- A fallback for clips the phone cannot decode (HEVC on some Android phones) and for WebViews without WebAssembly SIMD.
-- Help while filming: a framing guide, a check that you are seen from the side, and a countdown.
+- Measure speed on real iPhones and Android phones. ~~Then pick Best or Faster automatically per device.~~ Done: the
+  Auto quality (the default) and the live coach's model come from how fast this device tracked before.
+- ~~Try the GPU delegate where the WebView supports it, and track fewer frames in the quiet parts of a clip.~~ Done: the
+  graphics chip is tried first, with a fall back to the processor that the device remembers; frames that barely
+  changed reuse the last tracking.
+- ~~A fallback for clips the phone cannot decode (HEVC on some Android phones)~~ Done: a clip that decodes to blank
+  frames is named as such, with the camera setting to change or the live coach to use instead. Still open: WebViews
+  without WebAssembly SIMD.
+- ~~Help while filming: a framing guide, a check that you are seen from the side, and a countdown.~~ Done, in the live
+  coach: whole body in view, distance, side or front, then a countdown.
 
 **Using the results**
 - ~~A Form tab in Stats: score over time per exercise, your most common faults, and fatigue across sets.~~ Done: Stats has a
@@ -337,7 +351,7 @@ browser. These are the next steps, roughly in order of value.
 **Setup and size**
 - Pre-cache the 29 MB of tracking files in the web app so the first use works offline, and offer them as an optional download in the phone apps instead of bundling.
 - A smaller Android build that leaves out the exercise media, so a test build fits in a repository.
-- Translate the 177 new strings. They are English in every language pack for now.
+- Translate the Form check strings. They are English in every language pack for now.
 - Run the real-browser test in CI, and add it to a device matrix when phones are available.
 
 ## Community

@@ -17,3 +17,13 @@ export function leanFromVertical(from: Pt, to: Pt, dir: 1 | -1): number {
 }
 
 export const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+export type Pt3 = readonly [number, number, number]
+/** The angle at `b` between `a` and `c` in 3D, degrees (0 to 180). NaN if a point is missing. */
+export function angleAt3(a: Pt3, b: Pt3, c: Pt3): number {
+  const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - b[0], c[1] - b[1], c[2] - b[2]]
+  const d = Math.hypot(u[0] as number, u[1] as number, u[2] as number) * Math.hypot(v[0] as number, v[1] as number, v[2] as number)
+  if (!(d > 0)) return NaN
+  const dot = (u[0] as number) * (v[0] as number) + (u[1] as number) * (v[1] as number) + (u[2] as number) * (v[2] as number)
+  return Math.acos(Math.max(-1, Math.min(1, dot / d))) * 180 / Math.PI
+}

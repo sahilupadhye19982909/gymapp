@@ -9,7 +9,7 @@ import { installOfflineGuard } from './offline-guard.ts'
 import { modelUrl, wasmUrl, POSE_LANDMARKS, type PoseModel } from './assets.ts'
 
 type In =
-  | { type: 'init'; base: string; model: PoseModel }
+  | { type: 'init'; base: string; model: PoseModel; gpu?: boolean }
   | { type: 'frame'; id: number; tMs: number; bitmap: ImageBitmap }
   | { type: 'close' }
 
@@ -28,12 +28,22 @@ ctx.onmessage = async (e: MessageEvent<In>) => {
     if (m.type === 'init') {
       // A module worker has no importScripts, so the loader is the ES module variant.
       const fileset = await FilesetResolver.forVisionTasks(wasmUrl(m.base), true)
-      landmarker = await PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: modelUrl(m.base, m.model), delegate: 'CPU' },
+      const make = (gpu: boolean) => PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: modelUrl(m.base, m.model), delegate: gpu ? 'GPU' : 'CPU' },
+        // A worker has no document: the GPU delegate draws on an offscreen WebGL2 canvas.
+        ...(gpu ? { canvas: new OffscreenCanvas(1, 1) } : {}),
         runningMode: 'VIDEO',
         numPoses: 1
       })
-      post({ type: 'ready' })
+      // The GPU where the WebView has WebGL2 in workers and the driver takes the model; the CPU
+      // (WebAssembly, the way it always ran) wherever it does not. Same model, same landmarks.
+      let delegate: 'GPU' | 'CPU' = 'CPU'
+      let gpuError = ''
+      if (m.gpu && typeof OffscreenCanvas === 'function') {
+        try { landmarker = await make(true); delegate = 'GPU' } catch (err) { gpuError = String((err as Error)?.message || err).slice(0, 160); landmarker = null }
+      }
+      if (!landmarker) landmarker = await make(false)
+      post({ type: 'ready', delegate, gpuError })
     } else if (m.type === 'frame') {
       if (!landmarker) throw new Error('not initialised')
       const t0 = performance.now()

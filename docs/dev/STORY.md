@@ -34,7 +34,22 @@ same pace.
 | `prologue.ts` | The training logged before the story started, told once as the story so far. Its XP counts in full. |
 | `timeline.ts` | The XP of each day, so the day each level was reached is where its chapter begins. Chapter n holds the training after level n was reached, up to the session that reached n + 1. |
 | `copy.ts` | The words: the six arcs, chapter lines picked by the chapter's number (never at random), the prologue, quests and bosses. Every line is in every locale pack. |
+| `finish.ts` | What one finished workout did: the story without it and with it, side by side. XP earned, levels and arcs reached, quests cleared, records, boss fights won. |
 | `index.ts` | `storyOf(S, today)`: all of the above in one object for the screens. |
+
+The app saves a session with its start and time zone, not a day, and stores a session logged later
+at the end of the list. `facts.ts` `e1rmByDay` hands lib/onerm.ts the workouts in day order, each
+with its day, so records and bosses read app-logged and imported sessions alike.
+
+## In a workout
+
+- **The finish scene** (`components/StoryFinish.jsx`, in the workout summary under its buttons, so
+  Done stays one tap away): the XP stamped big, the bar filling from where the session found you,
+  then a level or rank reached, quests cleared and bosses beaten. When nothing big happened the
+  sensei says one of three lines, picked by the workout so it reads the same every time.
+- **The record moment** (`components/story-burst.ts`, from Workout's record cheer): speed lines and
+  "Record!" stamped over the screen for a moment, next to the existing sound, buzz and voice cue.
+  It takes no tap and moves no focus; with reduced motion it only shows.
 
 ### XP
 

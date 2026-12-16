@@ -150,6 +150,7 @@ import { copyText } from './lib/clipboard.js'
 import { queueRemaining } from './lib/queue.ts'
 import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, dayNoteLine, canNoteDay, withDayNote } from './lib/day-notes.js'
 import { isOn } from './lib/modules.js'
+import StoryFinish from './components/StoryFinish.jsx'
 import { checkinMode, withForm, readForm, goLighter, canGoLighter, LIGHTER_KINDS } from './lib/daily-form.js'
 import { sleepHoursOn } from './lib/vitals.js'
 import DailyCheckin from './components/DailyCheckin.jsx'
@@ -5179,6 +5180,8 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], offers = [], close 
       {isOn(st, 'motivation') && <Button variant="tinted" icon="share" data-fin-share onClick={() => shareWorkoutSheet(S().workouts.find(x => x.id === w.id) || w)}>{t('Share')}</Button>}
     </div>
     <div style={{ height: 14 }} />
+    {/* Story mode: what the session did to the story, under the buttons so Done stays in reach. */}
+    {isOn(st, 'story') && <StoryFinish S={st} w={w} />}
     <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
     <BodyMap load={trained} body={st.body} hits={rankOf(trained).worked} />
     <div style={{ height: 14 }} />

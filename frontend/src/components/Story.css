@@ -85,3 +85,36 @@
 .story-card .story-quest{margin-top:10px}
 /* The card header's glyph slot is an icon's size: the badge gets room of its own there. */
 .story-card .card-head-g{width:40px;height:40px}
+
+/* The end of a workout (components/StoryFinish.jsx): the XP stamped big, the bar filling from
+   where the session found you, and the lines of what happened. */
+.story-fin{text-align:start;margin:0 4px 16px 0}
+.story-fin-xp{display:block;font-size:var(--fs-title1,1.75rem);font-weight:900;font-style:italic;line-height:1.1;
+  color:var(--label);text-shadow:2px 2px 0 var(--rank)}
+.story-fin .story-bar{margin-top:12px}
+.story-fin .story-bar>i{animation:story-fill 900ms var(--ease,ease-out) 200ms both}
+@keyframes story-fill{from{width:var(--from,0)}}
+.story-fin .story-rank.up{animation:story-stamp 420ms cubic-bezier(.2,1.6,.4,1) 300ms both}
+@keyframes story-stamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}}
+.story-fin-lines{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.story-fin-lines li{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-subhead);line-height:var(--lh-body)}
+.story-fin-lines li>svg,.story-fin-lines li>.icon{flex:none;margin-top:3px;color:var(--rank)}
+.story-fin-lines li>span:first-of-type{flex:1}
+.story-fin-lines li.big{font-weight:800;font-style:italic;font-size:var(--fs-body)}
+.story-fin-lines li.quiet{font-style:italic;color:var(--label-2)}
+.story-fin-lines .xp{color:var(--rank);font-weight:700;font-size:var(--fs-caption);white-space:nowrap}
+
+/* A record in the middle of a workout (components/story-burst.ts): speed lines and an impact
+   word over the screen for a moment. It never takes a tap, and with reduced motion it only shows. */
+.story-burst{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;place-items:center;overflow:hidden;
+  animation:story-burst-out 1300ms ease-in both}
+.story-burst::before{content:"";position:absolute;inset:-50%;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,204,0,.35) 0deg 1.5deg, transparent 1.5deg 7deg);
+  background:repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--yellow) 40%, transparent) 0deg 1.5deg, transparent 1.5deg 7deg);
+  -webkit-mask-image:radial-gradient(circle, transparent 18%, #000 55%);mask-image:radial-gradient(circle, transparent 18%, #000 55%);
+  animation:story-burst-lines 1300ms linear both}
+.story-burst b{position:relative;padding:10px 26px;background:var(--yellow);color:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;
+  clip-path:polygon(4% 0,100% 6%,96% 100%,0 92%);font-size:2.6rem;font-weight:900;font-style:italic;text-transform:uppercase;
+  letter-spacing:.02em;animation:story-stamp 380ms cubic-bezier(.2,1.6,.4,1) both}
+@keyframes story-burst-lines{from{transform:scale(.6) rotate(0)}to{transform:scale(1.1) rotate(6deg)}}
+@keyframes story-burst-out{0%,75%{opacity:1}100%{opacity:0}}

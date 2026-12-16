@@ -10,6 +10,7 @@
 // exercise is a baseline, not a record. Worked out from the sets rather than from the `prs` that
 // Finish writes, because imported history is filed with `prs: []` on purpose.
 import { e1rmSeries, formulaOf } from '../onerm.ts'
+import type { E1rmPoint } from '../../types/training.ts'
 import { isWarmupRow } from '../workout-model.ts'
 import { doneUnits, workoutDay, workoutDuration } from '../history/volume.ts'
 import type { ISODate, State, Workout } from '../../types/model.ts'
@@ -101,6 +102,24 @@ export function datedWorkouts(S: Partial<State> | null | undefined): { w: Workou
 }
 
 /** A record: the new best estimate, and the one it beat. In the profile's unit. */
+// The app saves a session with its start and zone, not a day (lib/history.ts workoutDay reads the
+// day back), and lib/onerm.ts e1rmSeries reads the workouts in the order they were stored, which a
+// session logged later breaks. The story reads its estimates from `S` with the workouts in day
+// order, each carrying its day as `d`. Kept per state: every part of the story reads it.
+const datedCache = new WeakMap<object, State>()
+function datedState(S: State): State {
+  const hit = datedCache.get(S)
+  if (hit) return hit
+  const workouts = datedWorkouts(S).map(({ w, day }) => (w.d === day ? w : { ...w, d: day }))
+  const out = { ...S, workouts }
+  datedCache.set(S, out)
+  return out
+}
+
+/** The estimated 1RM of an exercise, one point per session that has one, oldest day first. */
+export const e1rmByDay = (S: State, exId: string, formula: string = formulaOf(S)): E1rmPoint[] =>
+  e1rmSeries(datedState(S), exId, formula)
+
 export interface RecordHit { est: number; prev: number }
 
 /** { [day]: { [exercise id]: the record set that day } }. */
@@ -111,7 +130,7 @@ export function recordDays(S: State): Map<ISODate, Map<string, RecordHit>> {
   const formula = formulaOf(S)
   for (const id of ids) {
     let best = -Infinity
-    for (const p of e1rmSeries(S, id, formula)) {
+    for (const p of e1rmByDay(S, id, formula)) {
       if (!isDay(p.d) || !(p.y > 0)) continue
       if (best > 0 && p.y > best) {
         const day = out.get(p.d) || new Map<string, RecordHit>()

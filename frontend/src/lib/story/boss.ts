@@ -1,6 +1,6 @@
 // Story mode: boss fights against your past self.
 //
-// The boss of a lift is your own shadow: the best estimated 1RM (lib/onerm.ts e1rmSeries) you set
+// The boss of a lift is your own shadow: the best estimated 1RM (lib/story/facts.ts e1rmByDay) you set
 // before the last WINDOW days. You beat it by going past it inside the window, so a boss always
 // asks for a real record, and once beaten the next one is the new number, a few weeks on.
 // Your rival is never another person: nothing here leaves the profile.
@@ -8,8 +8,7 @@
 // The lifts fought are the key lifts picked in Stats (lib/key-lifts.ts), or else the CANDIDATES
 // lifts trained most in the last LOOKBACK days. A lift with nothing logged before the window has
 // no shadow yet, so no boss.
-import { addDays, datedWorkouts, isDay, trainedExercises } from './facts.ts'
-import { e1rmSeries, formulaOf } from '../onerm.ts'
+import { addDays, datedWorkouts, e1rmByDay, isDay, trainedExercises } from './facts.ts'
 import { keyLiftsOf } from '../key-lifts.ts'
 import type { ISODate, State } from '../../types/model.ts'
 
@@ -42,7 +41,7 @@ export function bossLifts(S: State | null | undefined, today: ISODate): string[]
   }
   return [...count.entries()]
     // An exercise without an estimate (a plank, a run, an assisted machine) cannot be a boss.
-    .filter(([id]) => !!S && e1rmSeries(S, id, formulaOf(S)).length > 0)
+    .filter(([id]) => !!S && e1rmByDay(S, id).length > 0)
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .slice(0, CANDIDATES)
     .map(([id]) => id)
@@ -52,7 +51,7 @@ export function bossLifts(S: State | null | undefined, today: ISODate): string[]
 export function bossOf(S: State, exId: string, today: ISODate): Boss | null {
   const from = addDays(today, -(WINDOW - 1))
   let shadow: BestOn | null = null, now: BestOn | null = null
-  for (const p of e1rmSeries(S, exId, formulaOf(S))) {
+  for (const p of e1rmByDay(S, exId)) {
     if (!isDay(p.d) || !(p.y > 0) || p.d > today) continue
     const b = { est: p.y, d: p.d, w: p.w, r: p.r }
     if (p.d < from) { if (!shadow || p.y > shadow.est) shadow = b }

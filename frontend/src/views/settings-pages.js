@@ -143,6 +143,7 @@ const MODULE_KW = {
   coach: 'ai coach llm assistant review suggestions',
   integrations: 'integrations webhook webhooks home assistant n8n mcp automation',
   seasonal: 'seasonal season halloween theme decoration',
+  story: 'story anime manga shonen quest quests level xp rank boss rival chapter rpg game gamification',
 }
 // The words for a theme that only exists in its own weeks (lib/seasonal.js `hidden`): outside
 // December "christmas" or "advent" finds nothing at all.

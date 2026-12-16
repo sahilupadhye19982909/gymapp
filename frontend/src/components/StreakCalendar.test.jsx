@@ -83,7 +83,10 @@ describe('the calendar explains the streak', () => {
 
 describe('missed and moved planned days', () => {
   // Two weeks back: Push planned Mon and Wed, trained Mon, Wed missed; Thu was moved Push, trained.
-  const mon = plus(thisWeek, -14)
+  // The calendar opens on Monday's month and the tests find a day by its number, so a week whose
+  // Monday to Thursday cross into the next month is passed over for the one before it.
+  let mon = plus(thisWeek, -14)
+  while (plus(mon, 3).slice(0, 7) !== mon.slice(0, 7)) mon = plus(mon, -7)
   const planState = () => ({ ...seeded(), routines: [{ id: 'r1', name: 'Push', ex: [] }], week: { 1: ['r1'], 3: ['r1'] },
     dayPlan: { [plus(mon, 3)]: 'r1' },
     workouts: [...seeded().workouts, { id: 'p1', d: mon, start: 1, end: 2, name: 'Push', routineId: 'r1', entries: [] }, { id: 'p2', d: plus(mon, 3), start: 3, end: 4, name: 'Push', routineId: 'r1', entries: [] }] })

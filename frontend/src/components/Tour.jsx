@@ -28,6 +28,7 @@ import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
 import { PRESETS, presetOf, applyPreset } from '../lib/modules.js'
 import { presetCopy } from '../lib/modules-copy.js'
+import { noteStoryStart } from '../lib/story/prologue.ts'
 import './Tour.css'
 
 // What each stop says. Literal t() calls, so check-source-strings sees every one.
@@ -300,7 +301,7 @@ function Question({ kind, at }) {
   useCardKeys(cardRef, no)
   const S = useStore(s => s.S)
   const preset = presetOf(S)
-  const pick = id => { if (id !== preset) useStore.getState().update(s => applyPreset(s, id)) }
+  const pick = id => { if (id !== preset) useStore.getState().update(s => { applyPreset(s, id); noteStoryStart(s, todayISO()) }) }
   return <div className="tour tour-ask">
     <div className="tour-block tour-dim" />
     <div className="tour-card tour-center" ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-b">

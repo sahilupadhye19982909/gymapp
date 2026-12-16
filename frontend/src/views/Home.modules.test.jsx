@@ -66,4 +66,12 @@ describe('Home follows the modules', () => {
     mountWith({ checkin: true }, { checkIn: false })
     expect(heads()).toContain('Check in')
   })
+
+  it('Story mode: its card only once the module is on, and it opens on the first chapter', () => {
+    mountWith(undefined)
+    expect(heads().some(h => /^Chapter \d+: /.test(h))).toBe(false)
+    mountWith({ story: true })
+    expect(heads()).toContain('Chapter 1: The Dojo Gate')
+    expect(host.querySelector('.story-card [role="progressbar"]')).toBeTruthy()
+  })
 })

@@ -19,6 +19,7 @@ export const moduleCopy = () => ({
   integrations: [t('Integrations'), t('Webhooks for Home Assistant and friends, and the MCP server.')],
   community: [t('Community'), t('Exercises, plans and sounds people on your server shared, and a way to share yours.')],
   seasonal: [t('Seasonal themes'), t('Halloween and friends, little extras for the time of year. All optional.')],
+  story: [t('Story mode'), t('Your training as an anime story: level up, take on quests and beat your past self.')],
 })
 
 export const groupCopy = () => ({

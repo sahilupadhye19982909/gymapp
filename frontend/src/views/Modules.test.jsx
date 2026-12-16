@@ -76,7 +76,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('11 of 13 modules on.')
+    expect(host.textContent).toContain('11 of 14 modules on.')
     act(() => sw('Seasonal themes').click())
     expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })
@@ -152,5 +152,18 @@ describe('Settings follows the modules', () => {
     const hits = searchSettings('streak', off('motivation'))
     expect(hits.some(h => h.page === 'modules' && h.title === 'Motivation')).toBe(true)
     expect(searchSettings('modules', web)[0].page).toBe('modules')
+  })
+
+  it('switching Story mode on marks the day the story starts, once', () => {
+    mount()
+    act(() => sw('Story mode').click())
+    expect(isOn(mocks.S, 'story')).toBe(true)
+    const since = mocks.S.story?.since
+    expect(since).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    mocks.S.story = { since: '2020-01-01' }
+    mocks.S.modules = { ...mocks.S.modules, story: false }
+    mount()
+    act(() => sw('Story mode').click())
+    expect(mocks.S.story.since).toBe('2020-01-01')
   })
 })

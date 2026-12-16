@@ -34,6 +34,8 @@ export const PAGES = {
     // every card it moves, which would drop the id and bring a hidden card back. A top-level field
     // it does not know rides along untouched (Object.assign over DEF) and syncs by its own stamp.
     { id: 'measurements', label: 'Body measurements', legacy: 'showMeasureCard', needs: 'body' },
+    // Story mode (lib/story/): your rank, the chapter and today's quest. Off until the module is on.
+    { id: 'story', label: 'Story mode', needs: 'story' },
     { id: 'streak', label: 'Streak' },
   ],
   stats: [

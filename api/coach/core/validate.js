@@ -1040,3 +1040,5 @@ export function validateAdapt(data, today, ctx = {}) {
 
 // The form check report's validator lives with its payload cleaner (core/formcheck.js).
 export { validateFormCheck } from './formcheck.js';
+// A Story mode chapter's validator lives with its payload cleaner too (core/story.js).
+export { validateStory } from './story.js';

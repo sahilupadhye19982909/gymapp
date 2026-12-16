@@ -493,6 +493,7 @@ renders from, so the screen cannot drift from the payload — are:
 | `prefs` | unit, language, effort scale |
 | `records`, `measurements`, `health` (switchable) | see "What the Coach reads" above; health is off until switched on |
 | `formchecks` (switchable, on by default) | only when you press Ask the Coach on a saved form check: the numbers of that one set (score, per-rep scores, the checks that failed, fatigue, tempo) and what you logged for it. Never the video, never landmarks. Switch it off under What the Coach sees. |
+| `story` (Story mode only) | only when you press Have the Coach tell this chapter: that chapter's numbers (sessions, work sets, the records set in it with their estimated 1RMs, the current boss fights), the exercise names, its dates and the plain text the app already shows. Nothing else: no plan, no profile, no notes, no body data. |
 
 
 ### Asking before it goes
@@ -749,6 +750,20 @@ stays the one that sets loads. A load call is only ever advice. Add needs a scor
 no safety fault (back rounding or arching) and no big drop-off in the set; drop needs a score under 60 or a safety
 fault. A call that had to be clamped is marked, and its reason is dropped. When the model's answer cannot be validated, the
 report is written locally from the same numbers (`lib/form/local-report.ts`).
+
+## Story mode chapters
+
+With Story mode on (docs/dev/STORY.md), each chapter of the story can be told by the Coach as a
+short scene. Pressing Have the Coach tell this chapter on the Story screen starts a `story` job
+(`POST /api/coach/story`, on the phone `lib/coach-local.js`): the client sends one chapter's facts
+and its plain version (`lib/story/brief.ts`), the server bounds them again
+(`api/coach/core/story.js`, `cleanStoryBrief`), and the model answers with a title and two to six
+short paragraphs. The validator refuses plan changes and any weight that is not one of the
+chapter's own estimates, so a scene can tell what was lifted but never invent a lift or say what to
+lift next. The scene is kept on the chapter with a fingerprint of its facts (`lib/story/scenes.ts`)
+and shown only while the chapter still reads the same; the plain version is always one tap away.
+Like a form check report, the answer is not a proposal: it holds the pending slot only until the app
+has read it, and a plan still waiting for a decision comes back afterwards (`core/pending.js`).
 
 ## Off is really off
 

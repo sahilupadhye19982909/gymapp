@@ -24,7 +24,7 @@ import { extractJSON } from './core/parse.js';
 import { userMessageFor } from './core/failure.js';
 import { hashPlan } from './core/plan-hash.js';
 import { buildPrompt } from './core/prompt.js';
-import { waitingProposal } from './core/pending.js';
+import { waitingProposal, passes } from './core/pending.js';
 import { handleFor } from './handle.js';
 import { fetchFor } from './node-fetch.js';
 import { privilegeRefusal, unprivilegedIds } from './adapters/spawn.js';
@@ -240,7 +240,7 @@ export function enqueue(uid, opts) {
     id: crypto.randomBytes(8).toString('hex'),
     uid,
     forgetSeq: forgetSeq.get(uid) || 0,
-    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask' | 'adapt' | 'formcheck'
+    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask' | 'adapt' | 'formcheck' | 'story'
     trigger: opts.trigger || 'manual',                // 'manual' | 'scheduled'
     workoutId: opts.workoutId ? String(opts.workoutId).slice(0, 40) : null,
     intake: opts.intake || null,
@@ -261,7 +261,12 @@ export function enqueue(uid, opts) {
     // A form check report's numbers (core/formcheck.js cleanBrief bounds them) and the set they
     // belong to, handed back with the answer so the app can put it on that set. In memory only.
     formcheck: opts.kind === 'formcheck' && opts.formcheck && typeof opts.formcheck === 'object' ? opts.formcheck : null,
-    ref: opts.kind === 'formcheck' && opts.ref && typeof opts.ref === 'object' ? { at: Number(opts.ref.at) || 0, exId: String(opts.ref.exId || '').slice(0, 64) } : null,
+    ref: opts.kind === 'formcheck' && opts.ref && typeof opts.ref === 'object' ? { at: Number(opts.ref.at) || 0, exId: String(opts.ref.exId || '').slice(0, 64) }
+      // A Story mode chapter (core/story.js): its number and the app's fingerprint of its facts,
+      // handed back with the scene so the app can tell a scene for the chapter as it is now.
+      : opts.kind === 'story' && opts.ref && typeof opts.ref === 'object' ? { n: Math.max(0, Math.min(999, Math.round(Number(opts.ref.n) || 0))), sig: String(opts.ref.sig || '').slice(0, 64) }
+      : null,
+    story: opts.kind === 'story' && opts.story && typeof opts.story === 'object' ? opts.story : null,
     lang: payloadLib.langTag(opts.lang),              // the language the app was showing (#303)
     state: 'queued',
     startedAt: Date.now()
@@ -386,6 +391,7 @@ async function execute(job) {
     today: job.today,
     focus: job.focus,
     formcheck: job.formcheck,
+    story: job.story,
     vitals: job.vitals,
     routines: job.routines,
     web: useWeb,
@@ -398,6 +404,7 @@ async function execute(job) {
   });
   // Form checks switched off under What the Coach sees: nothing is read, nothing is sent.
   if (job.kind === 'formcheck' && !payload.formcheck) return finish(job, { outcome: 'failed', errorClass: 'noformcheck' });
+  if (job.kind === 'story' && !payload.story) return finish(job, { outcome: 'failed', errorClass: 'internal' });
   // The payload is paid for with the instance's key, and it is built from state the client
   // wrote. The builder bounds each field; a payload that is still bigger than any real training
   // history makes is refused here, before a provider is called, rather than sent and billed.
@@ -443,10 +450,10 @@ async function execute(job) {
       ...(job.trigger === 'scheduled' ? { trigger: 'scheduled' } : {}),
       // A debrief names the session it read, so the card can show it after the fact.
       ...(job.kind === 'debrief' ? { workout: payloadLib.workoutMeta(S, job.workoutId) } : {}),
-      ...(kind === 'ask' || kind === 'adapt' ? { prev: waitingProposal(readUser(job.uid).pending) } : {}),
+      ...(passes(kind) ? { prev: waitingProposal(readUser(job.uid).pending) } : {}),
       ...(kind !== job.kind ? { from: job.kind } : {}),
       ...(job.kind === 'adapt' ? { activeId: job.activeId, focus: payload.focus } : {}),
-      ...(job.kind === 'formcheck' ? { ref: job.ref } : {}),
+      ...(job.kind === 'formcheck' || job.kind === 'story' ? { ref: job.ref } : {}),
       ...attempt.result
     };
     return finish(job, { outcome: 'ready', pending });
@@ -469,7 +476,7 @@ export function resolvePending(uid, { id = null, accepted = [], rejected = [], d
     accepted: accepted.length, rejected: rejected.length, at: Date.now()
   }].slice(-HISTORY_MAX);
   // A read answer gives back the proposal it was asked beside (core/pending.js).
-  const back = rec.pending.kind === 'ask' || rec.pending.kind === 'adapt' ? waitingProposal(rec.pending.prev) : null;
+  const back = passes(rec.pending.kind) ? waitingProposal(rec.pending.prev) : null;
   writeUser(uid, { ...rec, pending: back, history });
   return { ok: true };
 }

@@ -1,0 +1,128 @@
+/* Story mode (lib/story/, views/Story.jsx, components/StoryCard.jsx). Manga in the app's own tokens:
+   speed lines and halftone dots drawn with gradients, inked panel borders, a slanted rank badge.
+   No images and no fonts of its own, so it follows the theme, the accent and dark mode. The one
+   colour of its own is the rank's (--rank), set on the element that carries data-rank. */
+
+[data-rank]{--rank:var(--grey)}
+[data-rank="D"]{--rank:var(--green)}
+[data-rank="C"]{--rank:var(--blue)}
+[data-rank="B"]{--rank:var(--purple)}
+[data-rank="A"]{--rank:var(--orange)}
+[data-rank="S"]{--rank:var(--yellow)}
+
+/* The panel: an inked frame with a hard offset shadow, the way a manga page boxes a scene. */
+.story-panel{position:relative;background:var(--surface);border:2px solid var(--label);border-radius:6px;
+  box-shadow:4px 4px 0 var(--label);padding:14px;margin:0 4px 16px 0;overflow:hidden}
+.story-panel h2{font-size:var(--fs-title3,1.25rem);font-weight:800;font-style:italic;letter-spacing:var(--ls-title);margin:0 0 10px;text-transform:uppercase}
+
+/* Speed lines from the badge, and a halftone fading in from the corner. */
+.story-hero{isolation:isolate}
+.story-hero::before{content:"";position:absolute;inset:-60%;z-index:-2;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 22% 50%, rgba(142,142,147,.16) 0deg 2deg, transparent 2deg 9deg);
+  background:repeating-conic-gradient(from 0deg at 22% 50%, color-mix(in srgb, var(--rank) 22%, transparent) 0deg 2deg, transparent 2deg 9deg);
+  -webkit-mask-image:radial-gradient(circle at 22% 50%, transparent 14%, #000 40%);mask-image:radial-gradient(circle at 22% 50%, transparent 14%, #000 40%)}
+.story-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(rgba(142,142,147,.3) 1.2px, transparent 1.6px) 0 0/8px 8px;
+  background:radial-gradient(color-mix(in srgb, var(--label) 18%, transparent) 1.2px, transparent 1.6px) 0 0/8px 8px;
+  -webkit-mask-image:linear-gradient(135deg, transparent 55%, #000);mask-image:linear-gradient(135deg, transparent 55%, #000)}
+.story-hero-row{display:flex;align-items:center;gap:14px}
+.story-hero-t{flex:1;min-width:0}
+.story-hero-t .lbl2{display:block}
+.story-hero-t .tt{display:block;font-size:var(--fs-title2,1.375rem);font-weight:800;font-style:italic;line-height:var(--lh-title);overflow-wrap:anywhere}
+
+/* The rank: one big letter in a slanted plate. */
+.story-rank{flex:none;display:grid;place-items:center;width:64px;height:64px;background:var(--rank);color:#000;
+  clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);font-size:2.4rem;font-weight:900;font-style:italic;line-height:1;
+  text-shadow:2px 2px 0 rgba(255,255,255,.6);text-shadow:2px 2px 0 color-mix(in srgb, #fff 60%, transparent)}
+.story-rank.sm{width:40px;height:40px;font-size:1.5rem}
+
+/* Bars: XP slanted and striped, stats plain, the boss's health red. */
+.story-bar{position:relative;display:block;height:12px;border-radius:3px;background:var(--fill,var(--surface-2));overflow:hidden;
+  border:1.5px solid var(--label)}
+.story-bar>i{position:absolute;inset:0 auto 0 0;background:var(--rank);transition:width var(--med) var(--ease)}
+.story-bar.xp>i{background:var(--rank);background:repeating-linear-gradient(115deg, var(--rank) 0 8px, color-mix(in srgb, var(--rank) 70%, #fff) 8px 12px)}
+.story-bar.hp>i{background:var(--red)}
+.story-bar.thin{height:8px;border-width:1px}
+.story-xp-line{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--label-2);font-size:var(--fs-footnote);font-variant-numeric:tabular-nums}
+
+.story-stats{display:grid;gap:10px}
+.story-stat{display:grid;grid-template-columns:7.5em 1fr 2.2em;align-items:center;gap:10px;font-size:var(--fs-subhead)}
+.story-stat b{text-align:end;font-variant-numeric:tabular-nums}
+
+/* Quests: a box to tick and how far. */
+.story-quests{display:grid;gap:12px}
+.story-q-h{color:var(--label-2);font-size:var(--fs-caption);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 -4px}
+.story-quest{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px 10px}
+.story-quest .box{width:18px;height:18px;border:2px solid var(--label);border-radius:3px;display:grid;place-items:center;font-size:12px}
+.story-quest.done .box{background:var(--rank);border-color:var(--rank);color:#000}
+.story-quest.done .qt{text-decoration:line-through;text-decoration-thickness:2px;color:var(--label-2)}
+.story-quest .qn{color:var(--label-2);font-size:var(--fs-footnote);font-variant-numeric:tabular-nums}
+.story-quest .story-bar{grid-column:2 / 4}
+.story-quest .xp{color:var(--rank);font-weight:700;font-size:var(--fs-caption)}
+
+/* Bosses. */
+.story-boss{display:grid;gap:6px;padding:10px 0;border-top:1px dashed var(--sep)}
+.story-boss:first-of-type{border-top:0;padding-top:0}
+.story-boss .bt{font-weight:700;font-style:italic}
+.story-boss .bg{color:var(--label-2);font-size:var(--fs-footnote)}
+.story-boss.won .bt::after{content:"!!";margin-inline-start:6px;color:var(--red);font-style:normal}
+
+/* A chapter: the first line is the narration box, the rest the page. */
+.story-ch-t{font-weight:800;font-style:italic;font-size:var(--fs-body);margin:0 0 10px}
+.story-ch p{margin:0 0 8px;line-height:var(--lh-body)}
+.story-ch p:first-of-type{background:rgba(255,204,0,.22);background:color-mix(in srgb, var(--yellow) 22%, var(--surface));border:1.5px solid var(--label);
+  padding:8px 10px;border-radius:2px;font-style:italic}
+.story-ch p:last-child{margin-bottom:0}
+.story-chs details{border-top:1px solid var(--sep);padding:10px 0}
+.story-chs details:first-of-type{border-top:0}
+.story-chs summary{cursor:pointer;font-weight:700;font-style:italic;list-style-position:outside}
+.story-chs details[open] summary{margin-bottom:8px}
+.story-empty{color:var(--label-2)}
+
+/* The Home card: the badge, the chapter, the bar and today's quest. */
+.story-card .story-hero-row{gap:12px}
+.story-card .story-bar{margin-top:10px}
+.story-card .story-quest{margin-top:10px}
+/* The card header's glyph slot is an icon's size: the badge gets room of its own there. */
+.story-card .card-head-g{width:40px;height:40px}
+
+/* The end of a workout (components/StoryFinish.jsx): the XP stamped big, the bar filling from
+   where the session found you, and the lines of what happened. */
+.story-fin{text-align:start;margin:0 4px 16px 0}
+.story-fin-xp{display:block;font-size:var(--fs-title1,1.75rem);font-weight:900;font-style:italic;line-height:1.1;
+  color:var(--label);text-shadow:2px 2px 0 var(--rank)}
+.story-fin .story-bar{margin-top:12px}
+.story-fin .story-bar>i{animation:story-fill 900ms var(--ease,ease-out) 200ms both}
+@keyframes story-fill{from{width:var(--from,0)}}
+.story-fin .story-rank.up{animation:story-stamp 420ms cubic-bezier(.2,1.6,.4,1) 300ms both}
+@keyframes story-stamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}}
+.story-fin-lines{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.story-fin-lines li{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-subhead);line-height:var(--lh-body)}
+.story-fin-lines li>svg,.story-fin-lines li>.icon{flex:none;margin-top:3px;color:var(--rank)}
+.story-fin-lines li>span:first-of-type{flex:1}
+.story-fin-lines li.big{font-weight:800;font-style:italic;font-size:var(--fs-body)}
+.story-fin-lines li.quiet{font-style:italic;color:var(--label-2)}
+.story-fin-lines .xp{color:var(--rank);font-weight:700;font-size:var(--fs-caption);white-space:nowrap}
+
+/* A record in the middle of a workout (components/story-burst.ts): speed lines and an impact
+   word over the screen for a moment. It never takes a tap, and with reduced motion it only shows. */
+.story-burst{position:fixed;inset:0;z-index:9000;pointer-events:none;display:grid;place-items:center;overflow:hidden;
+  animation:story-burst-out 1300ms ease-in both}
+.story-burst::before{content:"";position:absolute;inset:-50%;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,204,0,.35) 0deg 1.5deg, transparent 1.5deg 7deg);
+  background:repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--yellow) 40%, transparent) 0deg 1.5deg, transparent 1.5deg 7deg);
+  -webkit-mask-image:radial-gradient(circle, transparent 18%, #000 55%);mask-image:radial-gradient(circle, transparent 18%, #000 55%);
+  animation:story-burst-lines 1300ms linear both}
+.story-burst b{position:relative;padding:10px 26px;background:var(--yellow);color:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;
+  clip-path:polygon(4% 0,100% 6%,96% 100%,0 92%);font-size:2.6rem;font-weight:900;font-style:italic;text-transform:uppercase;
+  letter-spacing:.02em;animation:story-stamp 380ms cubic-bezier(.2,1.6,.4,1) both}
+@keyframes story-burst-lines{from{transform:scale(.6) rotate(0)}to{transform:scale(1.1) rotate(6deg)}}
+@keyframes story-burst-out{0%,75%{opacity:1}100%{opacity:0}}
+
+/* A chapter told by the Coach (views/Story.jsx ChapterBody): a small byline over the scene, and
+   the buttons to ask for one or switch back to the plain version. */
+.story-by{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--rank);font-size:var(--fs-caption);font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em}
+.story-scene-t{font-weight:800;font-style:italic;margin:0 0 8px}
+.story-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px}
+.story-ask .muted{flex-basis:100%}

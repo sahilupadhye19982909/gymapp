@@ -35,7 +35,7 @@ export default function FormCheckResults({ record, video, detail, trend, childre
   const rpt = useMemo(() => localReport(record), [record])
   const loop = rep != null && record.reps[rep] ? [record.reps[rep].t[0], record.reps[rep].t[2]] : null
   const live = video && detail
-  const chart = live
+  const chart = detail
     ? { times: detail.t, values: detail.signal, reps: record.reps.map(r => ({ t0: r.t[0], t1: r.t[2] })) }
     : (() => { const s = signalOf(record); return s ? { ...s, reps: [{ t0: 0, t1: 1 }] } : null })()
   const worstCm = record.calib === 'none'
@@ -48,6 +48,7 @@ export default function FormCheckResults({ record, video, detail, trend, childre
 
     {!record.viewOk && <div className="fc-warn" role="note"><Icon name="info" /><span>{t('This clip was filmed {0}. This exercise is best checked {1}, so some checks may be off.', VIEW_WORDS()[record.view] || t('from a different angle'), VIEW_WORDS()[p.view.best])}</span></div>}
 
+    {record.live && !live && <div className="muted small fc-note" data-live-note><Icon name="camera" /> {t('Checked live with the camera. No video was kept, so there is no replay.')}</div>}
     {live && <Replay url={video.url} frames={video.frames} loop={loop} onTime={live ? setHead : undefined} label={t('Your set with the tracked skeleton')} />}
 
     <RepStrip scores={record.reps.map(r => r.score)} active={rep} onPick={setRep} />

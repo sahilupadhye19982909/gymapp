@@ -66,7 +66,9 @@ export function analyse(input: AnalyseInput): AnalyseResult {
   const { side, vis } = bestSide(tr)
   const dir = facing(tr, side)
   const cal = calibrate(tr, input.heightCm, side)
-  const ctx: Ctx = { tr, side, dir, cm: cal.cmPerPx }
+  // Joint angles in 3D when the camera is not side-on and the tracker gave world landmarks.
+  const in3d = !!tr.w && (view === 'front' || view === '45')
+  const ctx: Ctx = { tr, side, dir, cm: cal.cmPerPx, in3d }
 
   const cache = new Map<string, number[]>()
   const sig = (name: string) => { let s = cache.get(name); if (!s) { s = filled(series(ctx, name), tr.fps); cache.set(name, s) } return s }
@@ -131,6 +133,7 @@ export function analyse(input: AnalyseInput): AnalyseResult {
     signal: { lo: round(lo, 1), hi: round(hi, 1), q }
   }
   if (Object.keys(tune).length) record.tuned = tune
+  if (in3d) record.in3d = true
   return { ok: true, record, detail: { pattern, side, t: tr.t, signal: main, reps: results, fps: tr.fps } }
 }
 

@@ -80,6 +80,8 @@ export function normaliseRecord(raw: unknown): FormCheckRecord | null {
   }
   const tuned = cleanPatternTune(patternOf(pattern as PatternId), raw.tuned)
   if (Object.keys(tuned).length) rec.tuned = tuned
+  if (raw.in3d === true) rec.in3d = true
+  if (raw.live === true) rec.live = true
   const report = normaliseReport(raw.report)
   if (report) rec.report = report
   return rec

@@ -7,7 +7,9 @@ export type ViewId = 'side' | 'front' | '45' | 'unknown'
 export type Level = 0 | 1 | 2 // pass, warn, fail
 
 /** A recorded clip: what lib/pose produces and lib/form/fixtures stores. */
-export interface ClipFrame { t: number; found: boolean; lm: ArrayLike<number> }
+/** `lm`: 33 × (x, y, z, visibility), 0 to 1 across the frame. `wl`: 33 × (x, y, z) in metres,
+ *  hip-centred (the tracker's 3D estimate); absent in clips recorded before it was kept. */
+export interface ClipFrame { t: number; found: boolean; lm: ArrayLike<number>; wl?: ArrayLike<number> }
 export interface Clip {
   width: number
   height: number
@@ -26,6 +28,8 @@ export interface Tracks {
   v: number[][]
   /** Which frames hold a person. */
   found: boolean[]
+  /** The world landmarks, smoothed the same way (metres): w.x[k][i]. Null when the clip has none. */
+  w: { x: number[][]; y: number[][]; z: number[][] } | null
   width: number
   height: number
 }
@@ -113,4 +117,8 @@ export interface FormCheckRecord {
   /** The person's own limits this set was scored with (limits.ts), only where they differ from
    *  the built-in checks: a check switched off, or its warn and fail moved. */
   tuned?: Record<string, { off?: true; warn?: number; fail?: number }>
+  /** Joint angles were measured from the tracker's 3D landmarks (the camera was not side-on). */
+  in3d?: true
+  /** How it was tracked: live from the camera, or from a recorded clip (absent). */
+  live?: true
 }

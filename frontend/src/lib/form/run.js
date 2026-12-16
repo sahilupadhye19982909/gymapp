@@ -6,7 +6,7 @@ import { analyse } from './engine.ts'
 /** The clip the analysis reads, from what the tracker returned. */
 export const toClip = a => ({
   width: a.width, height: a.height, model: a.model,
-  frames: a.frames.map(f => ({ t: f.t, found: f.found, lm: f.lm }))
+  frames: a.frames.map(f => ({ t: f.t, found: f.found, lm: f.lm, ...(f.wl ? { wl: f.wl } : {}) }))
 })
 
 /**

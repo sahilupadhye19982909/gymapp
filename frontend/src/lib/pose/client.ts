@@ -3,6 +3,8 @@
 // landmarks. Seeking frame by frame is slower than playing the clip but gives every sample the
 // same spacing and works the same for a local file in a browser tab and in the app WebViews.
 import { PRESETS, frameTimes, analysisSize, type PosePresetId, type PoseModel } from './assets.ts'
+import { readSpeed, noteGpu, noteSpeed, tryGpu, runSpeed } from './device-speed.ts'
+import { signatureOf, StillGate, isBlank, type Signature } from './frame-signature.ts'
 
 export interface PoseFrame {
   /** Seconds into the clip. */
@@ -20,14 +22,19 @@ export interface PoseFrame {
 export interface PoseClient {
   detect(bitmap: ImageBitmap, tSec: number): Promise<Omit<PoseFrame, 't'>>
   close(): Promise<void>
+  /** What the model runs on: the GPU, or the CPU (also after the GPU failed to start). */
+  delegate: 'GPU' | 'CPU'
+  model: PoseModel
 }
 
-/** Starts a tracker. `base` is where the pose assets are served from ('./pose/'). */
-export function createPoseClient(opts: { base: string; model: PoseModel }): Promise<PoseClient> {
+/** Starts a tracker. `base` is where the pose assets are served from ('./pose/'). The GPU is tried
+ *  unless it failed on this device before (device-speed.ts); the outcome is remembered. */
+export function createPoseClient(opts: { base: string; model: PoseModel; gpu?: boolean }): Promise<PoseClient> {
+  const wantGpu = opts.gpu ?? tryGpu(readSpeed())
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   let next = 1
   const waiting = new Map<number, { ok: (v: Omit<PoseFrame, 't'>) => void; no: (e: Error) => void }>()
-  let onReady: { ok: () => void; no: (e: Error) => void } | null = null
+  let onReady: { ok: (delegate: 'GPU' | 'CPU') => void; no: (e: Error) => void } | null = null
   let onClosed: (() => void) | null = null
   let dead: Error | null = null
 
@@ -40,7 +47,10 @@ export function createPoseClient(opts: { base: string; model: PoseModel }): Prom
   worker.onerror = e => fail(new Error(e.message || 'the pose worker crashed'))
   worker.onmessage = e => {
     const m = e.data
-    if (m.type === 'ready') onReady?.ok()
+    if (m.type === 'ready') {
+      if (wantGpu) noteGpu(m.delegate === 'GPU')
+      onReady?.ok(m.delegate === 'GPU' ? 'GPU' : 'CPU')
+    }
     else if (m.type === 'closed') onClosed?.()
     else if (m.type === 'result') {
       waiting.get(m.id)?.ok({ found: m.found, lm: m.lm, wl: m.wl, ms: m.ms })
@@ -53,7 +63,8 @@ export function createPoseClient(opts: { base: string; model: PoseModel }): Prom
 
   return new Promise((resolve, reject) => {
     onReady = {
-      ok: () => resolve({
+      ok: delegate => resolve({
+        delegate, model: opts.model,
         detect(bitmap, tSec) {
           if (dead) { bitmap.close(); return Promise.reject(dead) }
           const id = next++
@@ -74,7 +85,7 @@ export function createPoseClient(opts: { base: string; model: PoseModel }): Prom
       no: reject
     }
     // The worker lives under assets/, so it is given the folder as an absolute URL.
-    worker.postMessage({ type: 'init', base: new URL(opts.base, document.baseURI).href, model: opts.model })
+    worker.postMessage({ type: 'init', base: new URL(opts.base, document.baseURI).href, model: opts.model, gpu: wantGpu })
   })
 }
 
@@ -94,6 +105,9 @@ export interface Analysis {
   /** Wall-clock time of the whole run, ms (model start-up excluded). */
   wallMs: number
   loadMs: number
+  /** What the model ran on, and how many still frames reused the landmarks before them. */
+  delegate: 'GPU' | 'CPU'
+  skipped: number
 }
 
 const seek = (v: HTMLVideoElement, t: number) => new Promise<void>((ok, no) => {
@@ -104,7 +118,11 @@ const seek = (v: HTMLVideoElement, t: number) => new Promise<void>((ok, no) => {
   v.currentTime = t
 })
 
-/** Runs the tracker over `video` (already loaded, metadata known). */
+/** How many of the first frames must look blank before a clip is called undecodable. */
+export const BLANK_FRAMES = 6
+
+/** Runs the tracker over `video` (already loaded, metadata known). Throws Error('undecodable')
+ *  when the first frames all come out blank (a codec the WebView cannot play, frame-signature.ts). */
 export async function analyseVideo(video: HTMLVideoElement, opts: AnalyseOptions): Promise<Analysis> {
   const preset = PRESETS[opts.preset]
   const times = frameTimes(video.duration, preset.maxFps)
@@ -114,6 +132,8 @@ export async function analyseVideo(video: HTMLVideoElement, opts: AnalyseOptions
   const client = await createPoseClient({ base: opts.base, model: preset.model })
   const loadMs = performance.now() - l0
   const frames: PoseFrame[] = []
+  const gate = new StillGate()
+  let blank = 0
   const t0 = performance.now()
   try {
     for (let i = 0; i < times.length; i++) {
@@ -121,15 +141,31 @@ export async function analyseVideo(video: HTMLVideoElement, opts: AnalyseOptions
       const t = times[i] as number
       await seek(video, t)
       const bmp = await createImageBitmap(video, { resizeWidth: size.w, resizeHeight: size.h, resizeQuality: 'medium' })
-      const r = await client.detect(bmp, t)
-      frames.push({ t, ...r })
+      const sig: Signature | null = signatureOf(bmp)
+      if (i < BLANK_FRAMES && isBlank(sig)) {
+        blank++
+        if (blank >= Math.min(BLANK_FRAMES, times.length)) { bmp.close(); throw new Error('undecodable') }
+      }
+      const prev = frames[frames.length - 1]
+      if (prev && !gate.look(sig, prev.found)) {
+        // Almost the same picture as the last one looked at: its landmarks, at this moment.
+        bmp.close()
+        frames.push({ t, found: prev.found, lm: prev.lm, wl: prev.wl, ms: 0 })
+      } else {
+        if (!prev) gate.look(sig, false)
+        const r = await client.detect(bmp, t)
+        frames.push({ t, ...r })
+      }
       opts.onProgress?.(i + 1, times.length)
     }
   } finally {
     await client.close()
   }
+  const speed = runSpeed(frames.filter(f => f.ms > 0).map(f => f.ms))
+  if (speed != null) noteSpeed(preset.model, speed)
   return {
     preset: preset.id, model: preset.model, width: video.videoWidth, height: video.videoHeight,
-    durationSec: video.duration, frames, wallMs: performance.now() - t0, loadMs
+    durationSec: video.duration, frames, wallMs: performance.now() - t0, loadMs,
+    delegate: client.delegate, skipped: gate.skipped
   }
 }

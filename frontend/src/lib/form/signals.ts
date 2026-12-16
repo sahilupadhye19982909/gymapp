@@ -4,7 +4,7 @@
 // clip. Distances are centimetres from the calibration, or NaN without one.
 import { LM } from '../pose/skeleton.ts'
 import type { Tracks, Side } from './types.ts'
-import { angleAt, leanFromVertical, dist, type Pt } from './geometry.ts'
+import { angleAt, angleAt3, leanFromVertical, dist, type Pt, type Pt3 } from './geometry.ts'
 import { median, fillGaps } from './smooth.ts'
 
 export interface Ctx {
@@ -14,6 +14,10 @@ export interface Ctx {
   dir: 1 | -1
   /** Centimetres per pixel, or null. */
   cm: number | null
+  /** Joint angles from the 3D world landmarks instead of the picture. Set when the camera is not
+   *  side-on (engine.ts): seen from the front or at an angle a bent elbow looks straighter in the
+   *  picture than it is, and the 3D estimate does not care where the camera stands. */
+  in3d?: boolean
 }
 
 const J = (side: Side) => side === 'L'
@@ -52,17 +56,24 @@ export function facing(tr: Tracks, side: Side): 1 | -1 {
 }
 
 const pt = (c: Ctx, k: number, i: number): Pt => [c.tr.x[k]?.[i] as number, c.tr.y[k]?.[i] as number]
+const p3 = (c: Ctx, k: number, i: number): Pt3 => {
+  const w = c.tr.w as NonNullable<Tracks['w']>
+  return [w.x[k]?.[i] as number, w.y[k]?.[i] as number, w.z[k]?.[i] as number]
+}
+/** The angle at joint `b`: in 3D when the context asks and has world landmarks, else in the picture. */
+const joint = (c: Ctx, a: number, b: number, d: number, i: number) =>
+  c.in3d && c.tr.w ? angleAt3(p3(c, a, i), p3(c, b, i), p3(c, d, i)) : angleAt(pt(c, a, i), pt(c, b, i), pt(c, d, i))
 
 type Fn = (c: Ctx, j: ReturnType<typeof J>, i: number) => number
 const cmOf = (c: Ctx, px: number) => (c.cm == null ? NaN : px * c.cm)
 
 /** Series by name. A name here is what a pattern's check `signal` refers to. */
 const FN: Record<string, Fn> = {
-  elbowAngle: (c, j, i) => angleAt(pt(c, j.s, i), pt(c, j.e, i), pt(c, j.w, i)),
-  kneeAngle: (c, j, i) => angleAt(pt(c, j.h, i), pt(c, j.k, i), pt(c, j.a, i)),
-  hipAngle: (c, j, i) => angleAt(pt(c, j.s, i), pt(c, j.h, i), pt(c, j.k, i)),
+  elbowAngle: (c, j, i) => joint(c, j.s, j.e, j.w, i),
+  kneeAngle: (c, j, i) => joint(c, j.h, j.k, j.a, i),
+  hipAngle: (c, j, i) => joint(c, j.s, j.h, j.k, i),
   /** Arm raised from the side: the angle at the shoulder between the hip and the elbow. */
-  shoulderAngle: (c, j, i) => angleAt(pt(c, j.h, i), pt(c, j.s, i), pt(c, j.e, i)),
+  shoulderAngle: (c, j, i) => joint(c, j.h, j.s, j.e, i),
   /** Lean of the torso from upright, forward positive (0 upright, 90 horizontal). */
   torsoLean: (c, j, i) => leanFromVertical(pt(c, j.h, i), pt(c, j.s, i), c.dir),
   /** Lean towards the back only (0 when upright or forward). */
@@ -90,7 +101,7 @@ const FN: Record<string, Fn> = {
   /** Heel above (+) its own standing height, cm. Needs the baseline, see `heelRise` below. */
   heelY: (c, j, i) => cmOf(c, -(c.tr.y[j.he]?.[i] as number)),
   /** Line shoulder-hip-ankle, 180 straight. */
-  bodyLine: (c, j, i) => angleAt(pt(c, j.s, i), pt(c, j.h, i), pt(c, j.a, i)),
+  bodyLine: (c, j, i) => joint(c, j.s, j.h, j.a, i),
   /** The hip and shoulder heights, cm, for how hips and shoulders rise together. */
   hipUp: (c, j, i) => cmOf(c, -(c.tr.y[j.h]?.[i] as number)),
   shoulderUp: (c, j, i) => cmOf(c, -(c.tr.y[j.s]?.[i] as number)),

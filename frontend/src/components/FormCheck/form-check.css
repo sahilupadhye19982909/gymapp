@@ -54,3 +54,8 @@
 .fc-load{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
 
 .fc-detail{display:block;margin-top:4px;font-size:12px;opacity:.7;word-break:break-word;user-select:text}
+/* Stats' Form part (FormStatsCard.jsx) */
+.fc-stats-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 8px}
+.fc-stats-sum b{font-variant-numeric:tabular-nums}
+.fc-stats-scope{margin:12px 0 4px}
+.fc-stats-cue{margin-top:6px}

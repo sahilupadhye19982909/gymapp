@@ -281,6 +281,7 @@ Findings that change the plan above:
 | Tracker (worker, client, offline guard, asset fetch, support probe) | `frontend/src/lib/pose/`, `frontend/scripts/fetch-pose-assets.mjs` |
 | Analysis: smoothing, calibration, rep finding, phases, checks as data, scoring, trend, record | `frontend/src/lib/form/` (tests beside every file, landmark fixtures in `fixtures/`) |
 | Screens | `frontend/src/components/FormCheck/` (sheet, badge, detail sections, Coach report card) |
+| Stats, Form part | `components/FormCheck/FormStatsCard.jsx` over `lib/form/stats.ts`: score over time per exercise, the most common faults (one exercise or all) and fatigue across the filmed sets of an exercise in a workout. Shown with the module on and at least one saved check; a part of its own (`form`) in `lib/page-layout.js`, movable in Customize like the others |
 | Module | `lib/modules.js` (`formcheck`, `defaultOff`) |
 | Coach job `formcheck` | `api/coach/core/formcheck.js`, `prompts/formcheck.md`, `POST /api/coach/formcheck` (in `api/openapi.yaml`), on the phone `lib/coach-local.js` |
 | MCP tools | `mcp/src/formcheck-tools.js`: `list_form_checks`, `get_form_check`, `compare_form_checks` |

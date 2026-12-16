@@ -128,7 +128,8 @@ describe('the order of Stats\' parts', () => {
     act(() => grip.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientY: 10 })))
     act(() => grip.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientY: 10 })))
     const S = useStore.getState().S
-    expect(S.statsSectionOrder).toEqual(['lifts', 'overview', 'body', 'effort'])
+    // Form (off here: its module is off by default) keeps its slot at the end.
+    expect(S.statsSectionOrder).toEqual(['lifts', 'overview', 'body', 'effort', 'form'])
     expect(S.layout.stats.hidden).toEqual(['strength'])
     expect(parts(sh)).toEqual(['lifts', 'overview', 'body', 'effort'])
     expect(groupHeads(sh)).toEqual(['Lifts', 'Overview', 'Body', 'Effort'])

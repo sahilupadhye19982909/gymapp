@@ -8,8 +8,10 @@
 //   - S.modules is { [id]: boolean }, only the choices someone made. A missing key is on, so a
 //     profile from before 1.4.4 keeps every surface it had. The exception is a module marked
 //     `defaultOff` (Form check, which downloads a model and uses the camera): it is off until
-//     someone switches it on, so an update never turns it on by itself. The one exception is the gym check-in,
-//     which had a switch of its own before (S.checkIn): until Modules decides, that one does.
+//     someone switches it on, so an update never turns it on by itself. Story mode (lib/story/) is
+//     the other one: a whole new tone for the app is something to choose, not to find. The one
+//     exception is the gym check-in, which had a switch of its own before (S.checkIn): until
+//     Modules decides, that one does.
 //   - Off hides the module's surfaces (cards, Stats parts, Settings pages and rows, search hits,
 //     notifications, widget fields) and pauses what it would send (health sync, the watch, the
 //     webhooks, scheduled Coach reviews). It never deletes anything: switched back on, it is all
@@ -52,6 +54,8 @@ export const MODULES = [
     desc: 'Exercises, plans and sounds people on your server shared, and a way to share yours.' },
   { id: 'seasonal', group: 'extras', icon: 'pumpkin', tint: 'var(--orange)', title: 'Seasonal themes',
     desc: 'Halloween and friends, little extras for the time of year. All optional.' },
+  { id: 'story', group: 'extras', icon: 'bolt', tint: 'var(--red)', title: 'Story mode', defaultOff: true,
+    desc: 'Your training as an anime story: level up, take on quests and beat your past self.' },
 ]
 export const MODULE_IDS = MODULES.map(m => m.id)
 export const MODULE = Object.fromEntries(MODULES.map(m => [m.id, m]))

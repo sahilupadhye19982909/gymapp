@@ -4213,6 +4213,8 @@ export default {
   "Festive flame": "축제의 불꽃",
   "Festive flame on. Your streak looks very merry.": "축제의 불꽃 켜짐. 연속 기록이 아주 흥겨워 보여요.",
   "Halloween and friends, little extras for the time of year. All optional.": "할로윈과 친구들, 계절 분위기를 내는 작은 덤이에요. 전부 선택 사항이에요.",
+  "Story mode": "스토리 모드",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "운동을 애니메이션 이야기처럼: 레벨을 올리고, 퀘스트에 도전하고, 과거의 나를 이기세요.",
   "Lifted in {0} so far": "{0}년에 지금까지 들어 올렸어요",
   "Missed a day? Its door waits for you.": "하루 놓쳤나요? 그 문은 기다려 줘요.",
   "Not quite a reindeer yet. Plenty of December left.": "아직 순록은 아니에요. 12월은 넉넉히 남았어요.",

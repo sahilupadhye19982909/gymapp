@@ -4292,6 +4292,8 @@ export default {
   "Festive flame": "উৎসবের শিখা",
   "Festive flame on. Your streak looks very merry.": "উৎসবের শিখা চালু। আপনার স্ট্রিক এখন বেশ জমজমাট।",
   "Halloween and friends, little extras for the time of year. All optional.": "হ্যালোইন আর বন্ধুরা, বছরের এই সময়ের ছোট ছোট বাড়তি কিছু। সবই ঐচ্ছিক।",
+  "Story mode": "গল্প মোড",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "তোমার ট্রেনিং একটা অ্যানিমে গল্প হয়ে উঠবে: লেভেল বাড়াও, কোয়েস্ট নাও, আর আগের নিজেকে হারাও।",
   "Lifted in {0} so far": "{0} সালে এ পর্যন্ত তুলেছ",
   "Missed a day? Its door waits for you.": "একদিন মিস হয়ে গেছে? সেই দিনের দরজা আপনার জন্য খোলা আছে।",
   "Not quite a reindeer yet. Plenty of December left.": "এখনও পুরো রেনডিয়ার হওনি। ডিসেম্বর এখনও অনেক বাকি।",

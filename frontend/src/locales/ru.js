@@ -4217,6 +4217,8 @@ export default {
   "Festive flame": "Праздничное пламя",
   "Festive flame on. Your streak looks very merry.": "Праздничное пламя включено. Твоя серия выглядит очень нарядно.",
   "Halloween and friends, little extras for the time of year. All optional.": "Хэллоуин и компания: маленькие добавки к сезону. Всё по желанию.",
+  "Story mode": "Режим истории",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Твои тренировки как аниме-история: повышай уровень, выполняй задания и побеждай себя прошлого.",
   "Lifted in {0} so far": "Поднято в {0} году на сегодня",
   "Missed a day? Its door waits for you.": "День пропущен? Его дверца подождёт.",
   "Not quite a reindeer yet. Plenty of December left.": "На оленя пока не тянет. До конца декабря ещё полно времени.",

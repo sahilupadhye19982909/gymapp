@@ -4164,6 +4164,8 @@ export default {
   "Festive flame": "お祝いの炎",
   "Festive flame on. Your streak looks very merry.": "お祝いの炎をつけました。連続記録がとても華やかです。",
   "Halloween and friends, little extras for the time of year. All optional.": "ハロウィンなど、季節ごとのちょっとしたお楽しみです。すべて任意です。",
+  "Story mode": "ストーリーモード",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "トレーニングをアニメの物語に。レベルを上げ、クエストに挑み、過去の自分を超えよう。",
   "Lifted in {0} so far": "{0}でこれまでに挙げた重量",
   "Missed a day? Its door waits for you.": "1日逃しても大丈夫。その日の扉は待っています。",
   "Not quite a reindeer yet. Plenty of December left.": "トナカイにはまだ早いですが、12月はまだまだあります。",

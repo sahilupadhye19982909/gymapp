@@ -4179,6 +4179,8 @@ export default {
   "Festive flame": "Ngọn lửa lễ hội",
   "Festive flame on. Your streak looks very merry.": "Ngọn lửa lễ hội đã bật. Chuỗi ngày của bạn trông rất rộn ràng.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween và những người bạn, vài món nhỏ hợp mùa. Tất cả đều tùy chọn.",
+  "Story mode": "Chế độ cốt truyện",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Buổi tập của bạn thành một câu chuyện anime: lên cấp, nhận nhiệm vụ và đánh bại chính bạn trong quá khứ.",
   "Lifted in {0} so far": "Đã nâng trong {0} đến giờ",
   "Missed a day? Its door waits for you.": "Lỡ một ngày? Ô cửa của ngày đó vẫn đợi bạn.",
   "Not quite a reindeer yet. Plenty of December left.": "Chưa thành tuần lộc đâu. Tháng 12 còn dài.",

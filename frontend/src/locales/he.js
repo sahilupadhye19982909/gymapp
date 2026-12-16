@@ -4160,6 +4160,8 @@ export default {
   "Festive flame": "להבה חגיגית",
   "Festive flame on. Your streak looks very merry.": "הלהבה החגיגית פעילה. הרצף שלך נראה חגיגי מאוד.",
   "Halloween and friends, little extras for the time of year. All optional.": "ליל כל הקדושים ודומיו, תוספות קטנות לפי עונות השנה. הכול אופציונלי.",
+  "Story mode": "מצב סיפור",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "האימונים שלך כסיפור אנימה: לעלות רמות, לקחת משימות ולנצח את העצמי הקודם שלך.",
   "Lifted in {0} so far": "הורם ב-{0} עד עכשיו",
   "Missed a day? Its door waits for you.": "פספסת יום? הדלת שלו מחכה לך.",
   "Not quite a reindeer yet. Plenty of December left.": "עוד לא ממש אייל צפוני. נשאר עוד הרבה דצמבר.",

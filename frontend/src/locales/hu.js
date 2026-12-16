@@ -4216,6 +4216,8 @@ export default {
   "Festive flame": "Ünnepi láng",
   "Festive flame on. Your streak looks very merry.": "Ünnepi láng bekapcsolva. A szériád nagyon ünnepi.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween és barátai, apró extrák az évszakra. Mind választható.",
+  "Story mode": "Történet mód",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Az edzésed animetörténetként: szintet lépsz, küldetéseket teljesítesz, és legyőzöd a korábbi önmagad.",
   "Lifted in {0} so far": "Eddig megemelt súly ({0})",
   "Missed a day? Its door waits for you.": "Kihagytál egy napot? Az ajtaja vár rád.",
   "Not quite a reindeer yet. Plenty of December left.": "Még nem vagy igazi rénszarvas. Bőven van még december.",

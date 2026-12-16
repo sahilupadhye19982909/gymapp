@@ -4213,6 +4213,8 @@ export default {
   "Festive flame": "Świąteczny płomień",
   "Festive flame on. Your streak looks very merry.": "Świąteczny płomień włączony. Twoja seria wygląda bardzo świątecznie.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween i znajomi, małe dodatki na porę roku. Wszystko opcjonalne.",
+  "Story mode": "Tryb fabularny",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Twój trening jako historia anime: zdobywaj poziomy, podejmuj zadania i pokonaj siebie z przeszłości.",
   "Lifted in {0} so far": "Podniesione w {0} do tej pory",
   "Missed a day? Its door waits for you.": "Ominął Cię dzień? Jego okienko na Ciebie czeka.",
   "Not quite a reindeer yet. Plenty of December left.": "Jeszcze nie renifer. Grudnia jeszcze sporo.",

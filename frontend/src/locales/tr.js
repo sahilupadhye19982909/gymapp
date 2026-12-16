@@ -4213,6 +4213,8 @@ export default {
   "Festive flame": "Yılbaşı alevi",
   "Festive flame on. Your streak looks very merry.": "Yılbaşı alevi açık. Serin çok neşeli görünüyor.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween ve arkadaşları, yılın bu zamanı için küçük ekstralar. Hepsi isteğe bağlı.",
+  "Story mode": "Hikâye modu",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Antrenmanın bir anime hikâyesi gibi: seviye atla, görevleri üstlen ve geçmişteki kendini yen.",
   "Lifted in {0} so far": "{0} içinde şimdiye kadar kaldırılan",
   "Missed a day? Its door waits for you.": "Bir günü kaçırdın mı? Kapısı seni bekliyor.",
   "Not quite a reindeer yet. Plenty of December left.": "Henüz tam bir ren geyiği değilsin. Aralık’ın daha çok günü var.",

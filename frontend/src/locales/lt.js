@@ -4211,6 +4211,8 @@ export default {
   "Festive flame": "Šventinė liepsna",
   "Festive flame on. Your streak looks very merry.": "Šventinė liepsna įjungta. Jūsų serija atrodo labai linksmai.",
   "Halloween and friends, little extras for the time of year. All optional.": "Helovinas ir kitos šventės: smulkūs sezoniniai priedai. Visi neprivalomi.",
+  "Story mode": "Istorijos režimas",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Tavo treniruotės kaip anime istorija: kilk lygiais, imkis užduočių ir įveik buvusį save.",
   "Lifted in {0} so far": "Iškelta per {0} iki šiol",
   "Missed a day? Its door waits for you.": "Praleidote dieną? Jos durelės jūsų laukia.",
   "Not quite a reindeer yet. Plenty of December left.": "Dar ne visai šiaurės elnias. Gruodžio liko daug.",

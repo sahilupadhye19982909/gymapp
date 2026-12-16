@@ -4224,6 +4224,8 @@ export default {
   "Festive flame": "เปลวไฟเทศกาล",
   "Festive flame on. Your streak looks very merry.": "เปิดเปลวไฟเทศกาลแล้ว สถิติต่อเนื่องของคุณดูครึกครื้นสุด ๆ",
   "Halloween and friends, little extras for the time of year. All optional.": "ฮาโลวีนกับเพื่อน ๆ ของเสริมเล็ก ๆ ตามช่วงเวลาของปี เลือกใช้ได้ตามสบาย",
+  "Story mode": "โหมดเรื่องราว",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "การฝึกของคุณในรูปแบบเรื่องราวอนิเมะ: เลเวลอัป รับเควสต์ และเอาชนะตัวคุณในอดีต",
   "Lifted in {0} so far": "ยกสะสมในปี {0} จนถึงตอนนี้",
   "Missed a day? Its door waits for you.": "พลาดไปวันหนึ่ง? ประตูของวันนั้นรออยู่นะ",
   "Not quite a reindeer yet. Plenty of December left.": "ยังไม่ใช่กวางเรนเดียร์เต็มตัว เดือนธันวาคมยังอีกยาว",

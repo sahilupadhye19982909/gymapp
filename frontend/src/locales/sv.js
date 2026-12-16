@@ -4260,6 +4260,8 @@ export default {
   "Festive flame": "Festlig låga",
   "Festive flame on. Your streak looks very merry.": "Festlig låga på. Din svit ser väldigt julig ut.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween och vänner, små extrasaker för årstiden. Allt är valfritt.",
+  "Story mode": "Berättelseläge",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Din träning som en animeberättelse: gå upp i nivå, ta dig an uppdrag och slå ditt tidigare jag.",
   "Lifted in {0} so far": "Lyft i {0} hittills",
   "Missed a day? Its door waits for you.": "Missat en dag? Dess lucka väntar på dig.",
   "Not quite a reindeer yet. Plenty of December left.": "Ingen ren än. Det är gott om december kvar.",

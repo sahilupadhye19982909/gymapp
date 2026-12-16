@@ -4210,6 +4210,8 @@ export default {
   "Festive flame": "Святковий вогник",
   "Festive flame on. Your streak looks very merry.": "Святковий вогник увімкнено. Твоя серія виглядає дуже святково.",
   "Halloween and friends, little extras for the time of year. All optional.": "Гелловін і друзі, маленькі додатки до пори року. Усе необов’язкове.",
+  "Story mode": "Режим історії",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Твої тренування як аніме-історія: підвищуй рівень, виконуй завдання й перемагай себе минулого.",
   "Lifted in {0} so far": "Піднято в {0} досі",
   "Missed a day? Its door waits for you.": "Пропустив(ла) день? Його віконце чекає на тебе.",
   "Not quite a reindeer yet. Plenty of December left.": "Ще не зовсім олень. Грудня ще чимало.",

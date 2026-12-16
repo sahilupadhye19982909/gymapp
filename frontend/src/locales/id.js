@@ -4178,6 +4178,8 @@ export default {
   "Festive flame": "Api perayaan",
   "Festive flame on. Your streak looks very merry.": "Api perayaan aktif. Streak-mu tampak meriah banget.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween dan kawan-kawan, ekstra kecil sesuai musimnya. Semuanya opsional.",
+  "Story mode": "Mode cerita",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Latihanmu sebagai cerita anime: naik level, ambil misi, dan kalahkan dirimu yang dulu.",
   "Lifted in {0} so far": "Yang kamu angkat di {0} sejauh ini",
   "Missed a day? Its door waits for you.": "Ketinggalan sehari? Pintunya menunggumu.",
   "Not quite a reindeer yet. Plenty of December left.": "Belum jadi rusa kutub. Desember masih panjang.",

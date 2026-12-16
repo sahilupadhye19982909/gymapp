@@ -4268,6 +4268,8 @@ export default {
   "Festive flame": "شعلة الأعياد",
   "Festive flame on. Your streak looks very merry.": "شعلة الأعياد تعمل. سلسلتك تبدو احتفالية جدًا.",
   "Halloween and friends, little extras for the time of year. All optional.": "الهالوين وأصدقاؤه، إضافات صغيرة تناسب وقت السنة. كلها اختيارية.",
+  "Story mode": "وضع القصة",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "تمرينك كقصة أنمي: ارفع مستواك، وأنجز المهام، وتغلّب على نفسك القديمة.",
   "Lifted in {0} so far": "ما رفعته حتى الآن في {0}",
   "Missed a day? Its door waits for you.": "فاتك يوم؟ بابه ينتظرك.",
   "Not quite a reindeer yet. Plenty of December left.": "لم تصبح رنّة بعد. ما زال في ديسمبر متسع.",

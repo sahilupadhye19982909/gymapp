@@ -4213,6 +4213,8 @@ export default {
   "Festive flame": "त्योहारी लौ",
   "Festive flame on. Your streak looks very merry.": "त्योहारी लौ चालू। तुम्हारी स्ट्रीक बड़ी रौनकदार लग रही है।",
   "Halloween and friends, little extras for the time of year. All optional.": "हैलोवीन और दोस्त, साल के इस समय के छोटे-मोटे एक्स्ट्रा। सब वैकल्पिक।",
+  "Story mode": "स्टोरी मोड",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "आपकी ट्रेनिंग एक एनीमे कहानी की तरह: लेवल बढ़ाएँ, क्वेस्ट पूरे करें और अपने पुराने रूप को हराएँ।",
   "Lifted in {0} so far": "अब तक {0} में उठाया",
   "Missed a day? Its door waits for you.": "एक दिन छूट गया? उसका दरवाज़ा तुम्हारा इंतज़ार कर रहा है।",
   "Not quite a reindeer yet. Plenty of December left.": "अभी रेनडियर नहीं बने। दिसंबर में काफ़ी वक़्त बाक़ी है।",

@@ -4179,6 +4179,8 @@ export default {
   "Festive flame": "شعله‌ی جشن",
   "Festive flame on. Your streak looks very merry.": "شعله‌ی جشن روشن شد. زنجیره‌ات خیلی جشنی شده.",
   "Halloween and friends, little extras for the time of year. All optional.": "هالووین و دوستان، چند اضافه‌ی کوچک برای این وقت سال. همه اختیاری.",
+  "Story mode": "حالت داستان",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "تمرینت مثل یک داستان انیمه: سطحت را بالا ببر، مأموریت‌ها را انجام بده و خودِ گذشته‌ات را شکست بده.",
   "Lifted in {0} so far": "تا امروز در {0} بلند کرده‌ای",
   "Missed a day? Its door waits for you.": "یک روز جا ماند؟ دَرش منتظرت است.",
   "Not quite a reindeer yet. Plenty of December left.": "هنوز گوزن نشده‌ای. دسامبر کلی وقت دارد.",

@@ -4160,6 +4160,8 @@ export default {
   "Festive flame": "Jouluinen liekki",
   "Festive flame on. Your streak looks very merry.": "Jouluinen liekki päällä. Putkesi näyttää oikein juhlavalta.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween ja kumppanit, pieniä vuodenaikaan sopivia lisiä. Kaikki vapaaehtoisia.",
+  "Story mode": "Tarinatila",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Treenisi anime-tarinana: nouse tasoja, ota vastaan tehtäviä ja voita entinen itsesi.",
   "Lifted in {0} so far": "Nostettu vuonna {0} tähän mennessä",
   "Missed a day? Its door waits for you.": "Jäikö päivä väliin? Sen luukku odottaa sinua.",
   "Not quite a reindeer yet. Plenty of December left.": "Ei ihan vielä poro. Joulukuuta on vielä reilusti jäljellä.",

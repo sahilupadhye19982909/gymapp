@@ -5441,6 +5441,8 @@ export default {
   "Festive flame": "Flama festiva",
   "Festive flame on. Your streak looks very merry.": "Flama festiva activada. La ratxa fa molt de goig.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween i companyia: petits extres segons l'època de l'any. Tots són opcionals.",
+  "Story mode": "Mode història",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "El teu entrenament com una història d’anime: puja de nivell, accepta missions i supera el teu jo del passat.",
   "Lifted in {0} so far": "Aixecat el {0} fins ara",
   "Missed a day? Its door waits for you.": "T'has saltat un dia? La casella t'espera.",
   "Not quite a reindeer yet. Plenty of December left.": "Encara no arribes a ren, però queda molt de desembre.",

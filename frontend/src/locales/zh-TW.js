@@ -4206,6 +4206,8 @@ export default {
   "Festive flame": "節日火焰",
   "Festive flame on. Your streak looks very merry.": "節日火焰已開啟。你的連續紀錄看起來喜氣洋洋。",
   "Halloween and friends, little extras for the time of year. All optional.": "萬聖節和它的小夥伴們，應景的小彩蛋。全部可選。",
+  "Story mode": "故事模式",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "把你的訓練變成動漫故事：升級、接任務，打敗過去的自己。",
   "Lifted in {0} so far": "{0} 年至今累計舉起",
   "Missed a day? Its door waits for you.": "錯過一天？它的門還在等你。",
   "Not quite a reindeer yet. Plenty of December left.": "還不太像馴鹿。12 月還長著呢。",

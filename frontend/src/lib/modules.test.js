@@ -13,13 +13,13 @@ describe('modules', () => {
   })
 
   it('a profile from before Modules has every module on, except the ones that are off until chosen', () => {
-    for (const id of MODULE_IDS) expect(isOn({}, id), id).toBe(id !== 'formcheck')
+    for (const id of MODULE_IDS) expect(isOn({}, id), id).toBe(!['formcheck', 'story'].includes(id))
     expect(isOn(null, 'body')).toBe(true)
     expect(isOn({ modules: 'junk' }, 'body')).toBe(true)
    
     expect(presetOf({})).toBe('all')   // never chosen: not a departure from Everything
     expect(presetOf({ modules: { formcheck: true } })).toBe('all')
-    expect(onCount({})).toBe(MODULE_IDS.length - 1)
+    expect(onCount({})).toBe(MODULE_IDS.length - 2)
   })
 
   it('reads an explicit choice, and an unknown id is on', () => {
@@ -83,5 +83,15 @@ describe('modules', () => {
     expect(presetModules('all').formcheck).toBe(true)
     expect(presetModules('training').formcheck).toBe(false)
     expect(presetModules('body').formcheck).toBe(false)
+  })
+
+  it('Story mode is off until chosen too, and a profile that never chose it still reads as its preset', () => {
+    expect(isOn({}, 'story')).toBe(false)
+    expect(isOn({ modules: { story: true } }, 'story')).toBe(true)
+    expect(presetOf({ modules: { story: true } })).toBe('all')
+    const s = {}
+    applyPreset(s, 'training')
+    expect(isOn(s, 'story')).toBe(false)
+    expect(presetOf(s)).toBe('training')
   })
 })

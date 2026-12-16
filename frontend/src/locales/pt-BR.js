@@ -3560,6 +3560,8 @@ export const PT_BR_OVERRIDES = {
   "Festive flame": "Chama festiva",
   "Festive flame on. Your streak looks very merry.": "Chama festiva ligada. Sua sequência está bem natalina.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween e companhia, pequenos extras para a época do ano. Tudo opcional.",
+  "Story mode": "Modo história",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Seu treino como uma história de anime: suba de nível, aceite missões e vença o seu eu do passado.",
   "Lifted in {0} so far": "Levantado em {0} até agora",
   "Missed a day? Its door waits for you.": "Perdeu um dia? A porta desse dia espera por você.",
   "Not quite a reindeer yet. Plenty of December left.": "Ainda não é uma rena. Ainda tem bastante dezembro.",

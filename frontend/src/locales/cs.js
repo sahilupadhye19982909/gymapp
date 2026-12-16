@@ -4179,6 +4179,8 @@ export default {
   "Festive flame": "Sváteční plamen",
   "Festive flame on. Your streak looks very merry.": "Sváteční plamen zapnutý. Tvá série vypadá moc slavnostně.",
   "Halloween and friends, little extras for the time of year. All optional.": "Halloween a spol., malé extra věci na období roku. Vše je volitelné.",
+  "Story mode": "Příběhový režim",
+  "Your training as an anime story: level up, take on quests and beat your past self.": "Tvůj trénink jako anime příběh: zvyšuj úroveň, plň úkoly a poraz své dřívější já.",
   "Lifted in {0} so far": "Zatím zvednuto v {0}",
   "Missed a day? Its door waits for you.": "Vynechal jsi den? Jeho okénko na tebe čeká.",
   "Not quite a reindeer yet. Plenty of December left.": "Ještě ne tak docela sob. Prosince je ještě spousta.",

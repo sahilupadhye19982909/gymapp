@@ -65,9 +65,9 @@ export function dayQuest(day: ISODate, prior: DayFacts[], facts: DayFacts | null
   return { id: 'd:' + day, scope: 'day', kind, key: day, goal, progress, done: progress >= goal, xp: QUEST_XP.day }
 }
 
-interface WeekTally { sessions: number; sets: number; records: number }
+export interface WeekTally { sessions: number; sets: number; records: number }
 
-function weekTallies(days: DayFacts[], ws: number): Map<ISODate, WeekTally> {
+export function weekTallies(days: DayFacts[], ws: number): Map<ISODate, WeekTally> {
   const out = new Map<ISODate, WeekTally>()
   for (const d of days) {
     const k = weekKey(d.day, ws)

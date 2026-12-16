@@ -32,6 +32,8 @@ same pace.
 | `quests.ts` | One daily quest and two weekly ones, picked by date so every device agrees, sized from your own recent training. |
 | `boss.ts` | The boss of a lift is your best estimated 1RM from before the last 28 days. Beat it inside the window to win. Lifts are your key lifts, or the three trained most lately. |
 | `prologue.ts` | The training logged before the story started, told once as the story so far. Its XP counts in full. |
+| `timeline.ts` | The XP of each day, so the day each level was reached is where its chapter begins. Chapter n holds the training after level n was reached, up to the session that reached n + 1. |
+| `copy.ts` | The words: the six arcs, chapter lines picked by the chapter's number (never at random), the prologue, quests and bosses. Every line is in every locale pack. |
 | `index.ts` | `storyOf(S, today)`: all of the above in one object for the screens. |
 
 ### XP
@@ -47,6 +49,23 @@ same pace.
 
 Three steady sessions a week lands around level 15 (rank B) after a year and S rank after about
 four.
+
+## The story
+
+Six arcs, one per rank:
+
+| Rank | Arc | Opens with |
+| --- | --- | --- |
+| E | The Dojo Gate | A rookie at the gate of a hidden dojo; the sensei does not look up. |
+| D | Iron Habits | The rookie is gone; someone who shows up stands there instead. |
+| C | The Shadow Rival | A shadow that lifts what you lifted last month follows you in. |
+| B | The Mountain Trial | Up the mountain: thinner air, the same bar. |
+| A | The Hundred Battles | The other students go quiet when you walk in. |
+| S | Beyond the Limit | No rank above this one, only the next session. |
+
+A chapter tells how many times you came back, the record with the biggest step over your best
+before it (or that there was none), and closes with a line from the sensei. The chapter you are
+in says it is still being written.
 
 ## The AI coach
 

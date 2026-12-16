@@ -48,6 +48,9 @@ describe('story facts', () => {
     ] }
     const rec = recordDays(S)
     expect([...rec.keys()]).toEqual(['2026-11-15'])
+    const hit = rec.get('2026-11-15').get('squat')
+    expect(hit.est).toBeGreaterThan(hit.prev)
+    expect(hit.prev).toBeGreaterThan(0)
     expect(dayFacts(S).map(d => d.records)).toEqual([0, 0, 1])
   })
 

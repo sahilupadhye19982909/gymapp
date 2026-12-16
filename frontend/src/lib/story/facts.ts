@@ -100,9 +100,12 @@ export function datedWorkouts(S: Partial<State> | null | undefined): { w: Workou
   return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : (Number(a.w.start) || 0) - (Number(b.w.start) || 0)))
 }
 
-/** { [day]: ids of the exercises that set a record that day }. */
-export function recordDays(S: State): Map<ISODate, Set<string>> {
-  const out = new Map<ISODate, Set<string>>()
+/** A record: the new best estimate, and the one it beat. In the profile's unit. */
+export interface RecordHit { est: number; prev: number }
+
+/** { [day]: { [exercise id]: the record set that day } }. */
+export function recordDays(S: State): Map<ISODate, Map<string, RecordHit>> {
+  const out = new Map<ISODate, Map<string, RecordHit>>()
   const ids = new Set<string>()
   for (const { w } of datedWorkouts(S)) for (const id of trainedExercises(w)) ids.add(id)
   const formula = formulaOf(S)
@@ -111,9 +114,11 @@ export function recordDays(S: State): Map<ISODate, Set<string>> {
     for (const p of e1rmSeries(S, id, formula)) {
       if (!isDay(p.d) || !(p.y > 0)) continue
       if (best > 0 && p.y > best) {
-        const set = out.get(p.d) || new Set<string>()
-        set.add(id)
-        out.set(p.d, set)
+        const day = out.get(p.d) || new Map<string, RecordHit>()
+        const had = day.get(id)
+        // Two sessions on one day: the day's record is the higher, over the best before the day.
+        day.set(id, { est: Math.max(p.y, had?.est || 0), prev: had ? had.prev : best })
+        out.set(p.d, day)
       }
       if (p.y > best) best = p.y
     }
@@ -122,14 +127,15 @@ export function recordDays(S: State): Map<ISODate, Set<string>> {
 }
 
 // Read back on every render: worth keeping while the list of workouts is the same list.
-const cache = new WeakMap<object, { formula: unknown; days: DayFacts[] }>()
+interface Read { formula: unknown; days: DayFacts[]; records: Map<ISODate, Map<string, RecordHit>> }
+const cache = new WeakMap<object, Read>()
+const EMPTY: Read = { formula: null, days: [], records: new Map() }
 
-/** One DayFacts per day with training, oldest first. */
-export function dayFacts(S: State | null | undefined): DayFacts[] {
+function read(S: State | null | undefined): Read {
   const list = S?.workouts
-  if (!S || !Array.isArray(list) || !list.length) return []
+  if (!S || !Array.isArray(list) || !list.length) return EMPTY
   const hit = cache.get(list)
-  if (hit && hit.formula === S.oneRmFormula) return hit.days
+  if (hit && hit.formula === S.oneRmFormula) return hit
   const records = recordDays(S)
   const byDay = new Map<ISODate, DayFacts & { ex: Set<string> }>()
   for (const { w, day } of datedWorkouts(S)) {
@@ -145,6 +151,13 @@ export function dayFacts(S: State | null | undefined): DayFacts[] {
     if (min !== null) { f.minutes += min; f.timed++ }
   }
   const days = [...byDay.values()].map(({ ex, ...f }) => ({ ...f, exercises: ex.size, minutes: Math.round(f.minutes) }))
-  cache.set(list, { formula: S.oneRmFormula, days })
-  return days
+  const out = { formula: S.oneRmFormula, days, records }
+  cache.set(list, out)
+  return out
 }
+
+/** One DayFacts per day with training, oldest first. */
+export const dayFacts = (S: State | null | undefined): DayFacts[] => read(S).days
+
+/** The records of every day, as recordDays reads them (kept with dayFacts). */
+export const recordsByDay = (S: State | null | undefined): Map<ISODate, Map<string, RecordHit>> => read(S).records

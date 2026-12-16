@@ -59,6 +59,8 @@ import { isWarmupRow } from '../lib/workout-model.ts'
 import { exView, exUnitOf, shownWeight } from '../lib/ex-unit.js'
 import { isOn } from '../lib/modules.js'
 import { activityStimuli } from '../lib/activities.js'
+import { hasFormChecks } from '../lib/form/stats.ts'
+import FormStatsCard from '../components/FormCheck/FormStatsCard.jsx'
 import { isoRun } from '../lib/bidi.js'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
@@ -923,6 +925,9 @@ export default function Stats() {
   const gone = g => groupHidden(S, 'stats', g)
   // Asked what it draws, like Body and Lifts (QA 12-13): with Effort hidden and no time per
   // exercise logged yet, nothing is left, so the heading and its index tab go too.
+  // Form check's part: the module on and at least one check saved on a logged set.
+  const formCard = on('formcheck') && hasFormChecks(workouts)
+  const formItems = [{ id: 'formscore', node: formCard && <FormStatsCard S={S} /> }]
   const hasEffortSect = arrange(S, 'stats', [effortCard && 'effort', effortOn && timeCard && 'time'].filter(Boolean)).length > 0
   const recent = [...logged].reverse().slice(0, RECENT_ROWS)
   const wrapped = motivationOn ? wrappedYears(S) : []
@@ -1061,12 +1066,14 @@ export default function Stats() {
   // @faizan200991 in #1940). Its cards still tell Customize which ones have nothing today.
   const draws = items => arrange(S, 'stats', items.filter(x => x.node).map(x => x.id)).length > 0
   const bodyDraws = bodyOn && draws(bodyItems), liftsDraws = draws(liftsItems)
+  const formDraws = formCard && draws(formItems)
   // In the order Customize gave the parts (#1833, lib/page-layout.js statsSectionOrder).
   const sectionList = [
     ...(gone('overview') ? [] : [{ value: 'overview', label: t('Overview') }]),
     ...(bodyDraws ? [{ value: 'body', label: t('Body') }] : []),
     ...(liftsDraws ? [{ value: 'lifts', label: t('Lifts') }] : []),
     ...(hasEffortSect ? [{ value: 'effort', label: t('Effort') }] : []),
+    ...(formDraws ? [{ value: 'form', label: t('Form') }] : []),
   ]
   const sections = sortSections(S, sectionList.map(x => x.value)).map(v => sectionList.find(x => x.value === v))
 
@@ -1133,6 +1140,10 @@ export default function Stats() {
       { id: 'time', node: timeCard && <ExerciseTimeCard S={S} /> },
     ]} />
     </section>,
+    form: <section key="form" className="stats-sect" id="stats-form" data-stats-sect="form" aria-labelledby="stats-h-form">
+      <h2 className="stats-sect-h" id="stats-h-form">{t('Form')}</h2>
+    <Arranged page="stats" S={S} items={formItems} />
+    </section>,
   }
 
   return <>
@@ -1152,6 +1163,7 @@ export default function Stats() {
         Every card of it is hidden or empty, so this draws nothing itself. */}
     {bodyOn && !bodyDraws && <Arranged page="stats" S={S} items={bodyItems} />}
     {!liftsDraws && <Arranged page="stats" S={S} items={liftsItems} />}
+    {formCard && !formDraws && <Arranged page="stats" S={S} items={formItems} />}
     <CustomizeLink page="stats" />
   </>
 }

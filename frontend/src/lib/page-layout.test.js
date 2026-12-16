@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PAGES, arrange, cardState, groupHidden, isCustom, layoutOf, moveCard, orderedCards, placeCard, resetLayout, setCardState, dismissedNote, statsSectionOrder, sortSections, placeSection, moveSection } from './page-layout.js'
+import { PAGES, arrange, cardState, groupHidden, isCustom, layoutOf, moveCard, orderedCards, placeCard, resetLayout, setCardState, dismissedNote, statsSectionOrder, sortSections, placeSection, moveSection, STATS_SECTIONS } from './page-layout.js'
 import { mergeStates, stampEdits } from './sync-merge.ts'
 
 const ids = page => PAGES[page].map(c => c.id)
@@ -44,7 +44,7 @@ describe('page layout (Home and Stats, #1119)', () => {
     expect(lifts).toEqual(['muscles', 'progress', 'strength'])
     // The More list sits last on purpose: it is the end of Body, or of Lifts with Body off.
     const groups = orderedCards(s, 'stats').filter(c => c.id !== 'links').map(c => c.group)
-    expect(groups).toEqual([...groups].sort((a, b) => ['overview', 'body', 'lifts', 'effort'].indexOf(a) - ['overview', 'body', 'lifts', 'effort'].indexOf(b)))
+    expect(groups).toEqual([...groups].sort((a, b) => STATS_SECTIONS.indexOf(a) - STATS_SECTIONS.indexOf(b)))
   })
 
   it('a card that is new in a later version keeps its built-in place in a stored order', () => {
@@ -130,9 +130,14 @@ describe('cards put away with their own × (Discord 2026-11-20)', () => {
 // #1833: the order of Stats' parts, a profile setting of its own.
 describe('Stats section order', () => {
   it('is the built-in order for an old profile; unknown and repeated ids are dropped, a missing part sits after its built-in neighbour', () => {
-    expect(statsSectionOrder({})).toEqual(['overview', 'body', 'lifts', 'effort'])
-    expect(statsSectionOrder({ statsSectionOrder: ['lifts', 'nope', 'lifts', 7, 'overview'] })).toEqual(['lifts', 'effort', 'overview', 'body'])
+    expect(statsSectionOrder({})).toEqual(['overview', 'body', 'lifts', 'effort', 'form'])
+    expect(statsSectionOrder({ statsSectionOrder: ['lifts', 'nope', 'lifts', 7, 'overview'] })).toEqual(['lifts', 'effort', 'form', 'overview', 'body'])
     expect(sortSections({ statsSectionOrder: ['effort', 'lifts', 'overview', 'body'] }, ['overview', 'lifts'])).toEqual(['lifts', 'overview'])
+  })
+
+  it('puts the Form part after Effort in an order stored before it existed', () => {
+    expect(statsSectionOrder({ statsSectionOrder: ['effort', 'lifts', 'overview', 'body'] })).toEqual(['effort', 'form', 'lifts', 'overview', 'body'])
+    expect(statsSectionOrder({ statsSectionOrder: ['lifts', 'overview', 'body', 'effort'] })).toEqual(['lifts', 'overview', 'body', 'effort', 'form'])
   })
 
   it('moves among the offered parts only; one it does not list keeps its slot', () => {
@@ -140,7 +145,7 @@ describe('Stats section order', () => {
     const offered = ['overview', 'lifts', 'effort']
     expect(placeSection(s, offered, 'body', 'overview')).toBe(false)
     expect(placeSection(s, offered, 'effort', 'overview')).toBe(true)
-    expect(statsSectionOrder(s)).toEqual(['effort', 'body', 'overview', 'lifts'])
+    expect(statsSectionOrder(s)).toEqual(['effort', 'body', 'overview', 'lifts', 'form'])
     expect(isCustom(s, 'stats')).toBe(true)
     expect(moveSection(s, offered, 'effort', -1)).toBe(false)
     expect(moveSection(s, offered, 'effort', 1)).toBe(true)
@@ -155,7 +160,7 @@ describe('Stats section order', () => {
     placeSection(s, ['overview', 'body', 'lifts'], 'lifts', 'overview')
     setCardState(s, 'stats', 'recent', 'hidden')
     moveCard(s, 'stats', 'muscles', -1)
-    expect(statsSectionOrder(s)).toEqual(['lifts', 'overview', 'body', 'effort'])
+    expect(statsSectionOrder(s)).toEqual(['lifts', 'overview', 'body', 'effort', 'form'])
     resetLayout(s, 'stats')
     expect('statsSectionOrder' in s).toBe(false)
     expect(cardState(s, 'stats', 'recent')).toBe('shown')
@@ -171,12 +176,12 @@ describe('Stats section order', () => {
     const old = structuredClone(base); old._ts = 3; old.layout = { stats: { order: [], hidden: ['recent'], folded: [] } }
     stampEdits(base, old, 3)
     for (const m of [mergeStates(phone, old), mergeStates(old, phone)]) {
-      expect(statsSectionOrder(m)).toEqual(['lifts', 'overview', 'body', 'effort'])
+      expect(statsSectionOrder(m)).toEqual(['lifts', 'overview', 'body', 'effort', 'form'])
       expect(cardState(m, 'stats', 'recent')).toBe('hidden')
     }
     // a later Reset wins over the earlier reorder
     const reset = structuredClone(phone); reset._ts = 4; resetLayout(reset, 'stats'); stampEdits(phone, reset, 4)
-    expect(statsSectionOrder(mergeStates(reset, phone))).toEqual(['overview', 'body', 'lifts', 'effort'])
-    expect(statsSectionOrder(mergeStates(phone, reset))).toEqual(['overview', 'body', 'lifts', 'effort'])
+    expect(statsSectionOrder(mergeStates(reset, phone))).toEqual(['overview', 'body', 'lifts', 'effort', 'form'])
+    expect(statsSectionOrder(mergeStates(phone, reset))).toEqual(['overview', 'body', 'lifts', 'effort', 'form'])
   })
 })

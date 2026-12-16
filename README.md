@@ -328,7 +328,8 @@ browser. These are the next steps, roughly in order of value.
 - Help while filming: a framing guide, a check that you are seen from the side, and a countdown.
 
 **Using the results**
-- A Form tab in Stats: score over time per exercise, your most common faults, and fatigue across sets.
+- ~~A Form tab in Stats: score over time per exercise, your most common faults, and fatigue across sets.~~ Done: Stats has a
+  Form part when the module is on and a set has a check.
 - Let people change the limits of a check, or switch a check off, for their own body and style. The checks are data, so this needs a screen and no new engine.
 - Feed form checks into the Coach's weekly review, still as advice only, never as a change to your loads.
 - Compare two checks side by side, with the replays next to each other.

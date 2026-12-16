@@ -50,6 +50,8 @@ export const PAGES = {
     { id: 'strength', label: 'Strength levels', group: 'lifts', needs: 'strength' },
     { id: 'effort', label: 'Effort', group: 'effort', needs: 'effort' },
     { id: 'time', label: 'Time per exercise', group: 'effort' },
+    // Form check's own part (README, Form check: Using the results): only with the module on.
+    { id: 'formscore', label: 'Form score', group: 'form', needs: 'formcheck' },
     // The list of pages behind Stats (Journal, Tools, …): under Body, or at the end of Lifts when
     // the Body module is off. Its rows can be switched off one by one too (STATS_LINKS).
     { id: 'links', label: 'More', group: S => (isOn(S, 'body') ? 'body' : 'lifts') },
@@ -79,7 +81,7 @@ export function setLinkShown(s, id, on) {
   s.statsLinksOff = on ? off : [...off, id]
 }
 
-export const GROUP_LABELS = { overview: 'Overview', body: 'Body', lifts: 'Lifts', effort: 'Effort' }
+export const GROUP_LABELS = { overview: 'Overview', body: 'Body', lifts: 'Lifts', effort: 'Effort', form: 'Form' }
 
 const list = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : [])
 
@@ -87,7 +89,7 @@ const list = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : [])
 export const STATS_SECTIONS = Object.keys(GROUP_LABELS)
 const storedSections = S => [...new Set(list(S?.statsSectionOrder).filter(id => STATS_SECTIONS.includes(id)))]
 
-/** Stats' four parts in the order they are drawn. A part the stored order lacks keeps its built-in place. */
+/** Stats' parts in the order they are drawn. A part the stored order lacks keeps its built-in place. */
 export function statsSectionOrder(S) {
   const order = storedSections(S)
   if (!order.length) return STATS_SECTIONS

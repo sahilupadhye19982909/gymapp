@@ -309,6 +309,36 @@ plan is in [ROADMAP.md](ROADMAP.md), and the issues sit in the
 | v1.4.6 | Dec 2026 | Google Play for everyone, F-Droid, Wear OS out of beta, set marks and calories from the watch, routine folders, the fixes waiting in review |
 | later | dates are guesses | The rest of the progression engine, accounts, skins, more integrations, database storage |
 
+### Form check: where it can go next
+
+Form check (film a set, get a score per rep, see [docs/FORM_CHECK.md](docs/FORM_CHECK.md)) works end to end in the
+browser. These are the next steps, roughly in order of value.
+
+**Accuracy**
+- Tune the thresholds on real clips. Only one real clip (a single curl) has been used so far; the other movement
+  patterns were checked on synthetic landmarks. Clips of curls, rows, squats, deadlifts and presses, filmed from the side, are the most useful thing anyone can contribute.
+- A front-view mode for what a side view cannot see, such as knees caving in and left and right balance.
+- Better scale: calibrate from a known object (a plate, a door frame) as well as from your height.
+- Bar path for barbell lifts, and depth from the 3D landmarks instead of the 2D image alone.
+
+**On the phone**
+- Measure speed on real iPhones and Android phones, then pick Best or Faster automatically per device.
+- Try the GPU delegate where the WebView supports it, and track fewer frames in the quiet parts of a clip.
+- A fallback for clips the phone cannot decode (HEVC on some Android phones) and for WebViews without WebAssembly SIMD.
+- Help while filming: a framing guide, a check that you are seen from the side, and a countdown.
+
+**Using the results**
+- A Form tab in Stats: score over time per exercise, your most common faults, and fatigue across sets.
+- Let people change the limits of a check, or switch a check off, for their own body and style. The checks are data, so this needs a screen and no new engine.
+- Feed form checks into the Coach's weekly review, still as advice only, never as a change to your loads.
+- Compare two checks side by side, with the replays next to each other.
+
+**Setup and size**
+- Pre-cache the 29 MB of tracking files in the web app so the first use works offline, and offer them as an optional download in the phone apps instead of bundling.
+- A smaller Android build that leaves out the exercise media, so a test build fits in a repository.
+- Translate the 177 new strings. They are English in every language pack for now.
+- Run the real-browser test in CI, and add it to a device matrix when phones are available.
+
 ## Community
 
 - **[Discord](https://discord.gg/e62jY6fwVb)** for release announcements, self-hosting help and

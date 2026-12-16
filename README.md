@@ -330,7 +330,7 @@ browser. These are the next steps, roughly in order of value.
 **Using the results**
 - ~~A Form tab in Stats: score over time per exercise, your most common faults, and fatigue across sets.~~ Done: Stats has a
   Form part when the module is on and a set has a check.
-- Let people change the limits of a check, or switch a check off, for their own body and style. The checks are data, so this needs a screen and no new engine.
+- ~~Let people change the limits of a check, or switch a check off, for their own body and style. The checks are data, so this needs a screen and no new engine.~~ Done: "Change the limits" on a form check's results, its setup and Stats' Form part.
 - Feed form checks into the Coach's weekly review, still as advice only, never as a change to your loads.
 - Compare two checks side by side, with the replays next to each other.
 

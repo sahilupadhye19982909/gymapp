@@ -14,6 +14,8 @@ import { analyseVideo } from '../../lib/pose/client.ts'
 import { poseSupport } from '../../lib/pose/support.ts'
 import { PRESETS, MAX_CLIP_SEC } from '../../lib/pose/assets.ts'
 import { runFormCheck, loadVideo } from '../../lib/form/run.js'
+import { limitsOf } from '../../lib/form/limits.ts'
+import { limitsSheet, hasLimits } from './LimitsSheet.jsx'
 import { attachFormCheck, attachSavedFormCheck, earlierChecks } from '../../lib/form/flow.js'
 import { patternOf } from '../../lib/form/patterns/index.ts'
 import { trendOf } from '../../lib/form/trend.ts'
@@ -95,6 +97,7 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
       stage = 'tracker'
       const run = await runFormCheck({
         video: loaded.video, preset, pattern, heightCm: heightCm ?? known, base: import.meta.env.BASE_URL + 'pose/',
+        limits: limitsOf(S, pattern),
         onProgress: (a, b) => { if (!gone.current) setProgress([a, b]) }, signal: ctl.current.signal, analyseVideo
       })
       if (gone.current) { URL.revokeObjectURL(loaded.url); return }
@@ -169,5 +172,6 @@ function FormCheckSheet({ at, w, exId, pattern, title, close }) {
     <input ref={cam} type="file" accept="video/*" capture="environment" hidden onChange={onFile} />
     <input ref={lib} type="file" accept="video/*" hidden onChange={onFile} />
     <div className="muted small fc-note"><Icon name="lock" /> {t('Your video stays on this device. It is never uploaded or saved.')}</div>
+    {hasLimits(pattern) && <Button size="sm" variant="ghost" icon="slider" onClick={() => limitsSheet(pattern)}>{Object.keys(limitsOf(S, pattern)).length ? t('Change your limits') : t('Change the limits')}</Button>}
   </div>
 }

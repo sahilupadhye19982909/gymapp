@@ -2,8 +2,8 @@
 // faults ranked by how much they cost, where and when they happened, how form changed from the
 // first rep to the last, and the one cue to work on. The Coach writes the words around these;
 // the numbers are never its to invent.
-import type { FormCheckRecord, PatternId } from './types.ts'
-import { patternOf } from './patterns/index.ts'
+import type { FormCheckRecord } from './types.ts'
+import { patternOfRecord } from './limits.ts'
 import { PENALTY } from './aggregate.ts'
 import { UNIVERSAL_TEXT } from './universal-text.ts'
 
@@ -32,7 +32,7 @@ export interface LocalReport {
 }
 
 export function localReport(rec: FormCheckRecord): LocalReport {
-  const p = patternOf(rec.pattern as PatternId)
+  const p = patternOfRecord(rec)
   const faults: Fault[] = []
   let total = 0
   for (const c of p.checks) total += c.weight

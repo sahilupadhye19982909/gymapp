@@ -1,5 +1,5 @@
 import { t } from '../../lib/i18n.js'
-import { patternOf } from '../../lib/form/patterns/index.ts'
+import { patternOfRecord, offChecks } from '../../lib/form/limits.ts'
 import { UNIVERSAL_TEXT } from '../../lib/form/universal-text.ts'
 
 const MARK = ['✓', '!', '×']
@@ -9,7 +9,8 @@ const fmt = (v, u) => (Math.round(v * 10) / 10) + unitText(u)
 /** The checks of one rep (`rep`: a record rep) or, with none, of the whole set: pass, warn or fail,
  *  what was measured against what it is held to, and the cue for anything that was not a pass. */
 export default function ChecksList({ record, rep }) {
-  const p = patternOf(record.pattern)
+  const p = patternOfRecord(record)
+  const off = offChecks(record)
   const reps = rep == null ? record.reps : [record.reps[rep]].filter(Boolean)
   const rows = []
   const ids = [...p.checks.map(c => c.id), 'tempo-ecc', 'tempo-con']
@@ -42,6 +43,7 @@ export default function ChecksList({ record, rep }) {
         {r.cue && <span className="cue">{r.cue}</span>}
       </li>)}
     </ul>
+    {off.length > 0 && <div className="muted small fc-note" data-fc-off>{t('Switched off in your limits: {0}.', off.map(c => t(c.name)).join(', '))}</div>}
     {miss.length > 0 && <div className="muted small fc-note">{t('Not measured: {0}. They need your height and your knees or feet in the frame.', miss.map(c => t(c.name)).join(', '))}</div>}
   </>
 }

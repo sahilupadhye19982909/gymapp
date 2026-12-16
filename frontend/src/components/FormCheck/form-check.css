@@ -59,3 +59,15 @@
 .fc-stats-sum b{font-variant-numeric:tabular-nums}
 .fc-stats-scope{margin:12px 0 4px}
 .fc-stats-cue{margin-top:6px}
+/* Your limits (LimitsSheet.jsx) */
+.fc-lim-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fc-lim{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
+.fc-lim.off .nm{opacity:.6}
+.fc-lim-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fc-lim-head .nm{font-weight:600}
+.fc-lim-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc-lim-row label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.fc-lim-row label>span:first-child{opacity:.75}
+.fc-lim-row .measure-input{height:40px;background:var(--surface-3)}
+.fc-lim-row .measure-input .num{font-variant-numeric:tabular-nums}
+.fc-lim-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:28px}

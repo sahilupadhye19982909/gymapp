@@ -9,6 +9,7 @@ import { patternOf } from './patterns/index.ts'
 import { viewOf } from './view.ts'
 import { UNIVERSAL } from './universal.ts'
 import { aggregate, levelOf, PENALTY } from './aggregate.ts'
+import { tunedPattern, cleanPatternTune, type PatternTune } from './limits.ts'
 
 export { aggregate, levelOf, PENALTY }
 
@@ -29,7 +30,8 @@ export type AnalyseResult =
   | { ok: true; record: FormCheckRecord; detail: Detail }
   | { ok: false; reason: AnalyseFail; view?: string }
 
-export interface AnalyseInput { clip: Clip; pattern: PatternId; heightCm?: number | null; at?: number }
+/** `limits` is the person's tune for this pattern (limits.ts limitsOf): checks off, thresholds moved. */
+export interface AnalyseInput { clip: Clip; pattern: PatternId; heightCm?: number | null; at?: number; limits?: PatternTune | null }
 
 /** Checks that are one number per rep rather than a series: they get the rep and the context. */
 const METRICS: Record<string, (c: Ctx, r: Rep, firstPhase: 'ecc' | 'con') => number | null> = {
@@ -53,7 +55,8 @@ const round = (x: number, d = 2) => { const k = 10 ** d; return Math.round(x * k
 
 export function analyse(input: AnalyseInput): AnalyseResult {
   const { clip } = input
-  const pattern = patternOf(input.pattern)
+  const tune = cleanPatternTune(patternOf(input.pattern), input.limits)
+  const pattern = tunedPattern(patternOf(input.pattern), tune)
   const view = viewOf(clip)
   const tr: Tracks = tracksOf(clip)
   const seenFrames = tr.found.filter(Boolean).length
@@ -127,6 +130,7 @@ export function analyse(input: AnalyseInput): AnalyseResult {
     universal: Object.fromEntries(universal.map(u => [u.id, { v: round(u.v), r: u.r }])),
     signal: { lo: round(lo, 1), hi: round(hi, 1), q }
   }
+  if (Object.keys(tune).length) record.tuned = tune
   return { ok: true, record, detail: { pattern, side, t: tr.t, signal: main, reps: results, fps: tr.fps } }
 }
 

@@ -10,8 +10,9 @@ import { exerciseNameText } from '../../lib/format.ts'
 import { formStats } from '../../lib/form/stats.ts'
 import LineChart from '../LineChart.jsx'
 import { BarRow } from '../StatBars.jsx'
-import { Segmented, SelectRow } from '../ui.jsx'
+import { Button, Segmented, SelectRow } from '../ui.jsx'
 import { tone } from './RepStrip.jsx'
+import { limitsSheet, hasLimits } from './LimitsSheet.jsx'
 import './form-check.css'
 
 const nameOf = id => exerciseNameText(exOr(id))
@@ -29,6 +30,8 @@ export default function FormStatsCard({ S }) {
   const name = nameOf(ex.exId)
   const { faults, fatigue } = narrowed
   const top = faults[0]
+  // The pattern the picked exercise was last checked as: its limits are the ones to change.
+  const pattern = ex.pattern
 
   return <div className="card fc-stats" data-form-stats>
     <h2>{t('Form score')}</h2>
@@ -67,5 +70,7 @@ export default function FormStatsCard({ S }) {
         } {tn('From {0} workout.', 'From {0} workouts.', fatigue.sessions)}</div>
       </>
       : <div className="muted small">{t('Film two or more sets of an exercise in one workout to see how your form holds up.')}</div>}
+
+    {pattern && hasLimits(pattern) && <Button size="sm" variant="ghost" icon="slider" data-fc-limits-open onClick={() => limitsSheet(pattern)}>{t('Limits for {0}', name)}</Button>}
   </div>
 }

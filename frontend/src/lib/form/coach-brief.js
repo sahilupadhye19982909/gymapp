@@ -4,7 +4,7 @@
 // and the phone's own Coach both take this object and bound it again (api/coach/core/payload.js).
 import { localReport } from './local-report.ts'
 import { trendOf } from './trend.ts'
-import { patternOf } from './patterns/index.ts'
+import { patternOfRecord } from './limits.ts'
 
 /** Checks whose failure is about safety, not style: a rounded or arched back under load. A set
  *  with one of these failing is never told to add weight. */
@@ -19,7 +19,7 @@ const r1 = v => Math.round(v * 10) / 10
 export function briefOf({ record, exercise, set = {}, earlier = [], unit = 'kg' }) {
   const rep = localReport(record)
   const trend = trendOf(record, earlier)
-  const p = patternOf(record.pattern)
+  const p = patternOfRecord(record)
   return {
     exercise: { id: exercise.id, name: exercise.name, pattern: record.pattern, patternName: p.name },
     set: {

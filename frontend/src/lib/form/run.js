@@ -11,12 +11,13 @@ export const toClip = a => ({
 
 /**
  * @param {{ video: HTMLVideoElement, preset: 'best'|'faster', pattern: string, heightCm: number|null,
- *           base: string, onProgress?: Function, signal?: AbortSignal, analyseVideo: Function, now?: number }} o
+ *           base: string, onProgress?: Function, signal?: AbortSignal, analyseVideo: Function, now?: number,
+ *           limits?: object }} o   `limits`: the person's tune for the pattern (limits.ts limitsOf)
  * @returns the engine's result plus `analysis` (the frames, for the replay) and the timings.
  */
 export async function runFormCheck(o) {
   const a = await o.analyseVideo(o.video, { preset: o.preset, base: o.base, onProgress: o.onProgress, signal: o.signal })
-  const result = analyse({ clip: toClip(a), pattern: o.pattern, heightCm: o.heightCm, at: o.now ?? Date.now() })
+  const result = analyse({ clip: toClip(a), pattern: o.pattern, heightCm: o.heightCm, at: o.now ?? Date.now(), limits: o.limits })
   return { result, analysis: a, timing: { loadMs: a.loadMs, wallMs: a.wallMs, fps: a.wallMs > 0 ? a.frames.length / (a.wallMs / 1000) : 0 } }
 }
 

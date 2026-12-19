@@ -48,6 +48,10 @@ export function framingOf(found: boolean, lm: ArrayLike<number>, width: number, 
   return { ok: true, issue: null, view }
 }
 
+/** The whole body is in the picture, whatever the distance or the angle: what the set's numbers
+ *  need. During the set the coach cuts what comes after the body last was (the walk to the phone). */
+export const inView = (f: Framing): boolean => f.issue !== 'no-person' && f.issue !== 'not-whole' && f.issue !== 'too-close'
+
 /** Framing held over time: ready once it has been fine for `hold` seconds in a row; the issue
  *  shown is the one seen most in the last second, so one odd frame does not make it flicker. */
 export class FramingWatch {

@@ -63,9 +63,21 @@ beforeEach(() => {
   useUI.setState({ sheets: [], toastMsg: '' })
   useStore.setState({ S: { ...structuredClone(DEF), heightCm: 175, active: active(), workouts: [] }, user: null, config: null })
   _setLangState('en', null, null, null)
+  localStorage.clear()
   document.body.innerHTML = ''
 })
 afterEach(() => { vi.useRealTimers(); act(() => { mounted.splice(0).forEach(r => r.unmount()) }) })
+
+/** Frames until the coach is ready, then Start and the countdown: the set is live. */
+function startSet(host) {
+  play(clip.frames.slice(0, 45), 0)
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  act(() => { button(host, 'Start').click() })
+  act(() => { vi.advanceTimersByTime(3000) })
+  vi.useRealTimers()
+}
+const still = (from, sec) => synthClip({ sec, frame: () => ({ knee: 178, lean: 2, arm: 3, elbow: 172 }) }).frames.map(f => ({ ...f, t: f.t + from }))
+const nobody = (from, sec) => Array.from({ length: Math.round(sec * 30) }, (_, i) => ({ t: from + i / 30, found: false, lm: new Float32Array(132) }))
 
 async function openLive() {
   formCheckSheet({ at: { entry: 0, set: 0 }, exId: '0549', pattern: 'arm', title: 'Check form: Curl' })
@@ -128,5 +140,78 @@ describe('Live coach', () => {
     act(() => { button(host, 'Flip camera').click() })
     await settle()
     expect(h.media.mock.calls.at(-1)[0].video.facingMode).toEqual({ ideal: 'environment' })
+  })
+
+  it('ends the set on its own when you stop, and says so', async () => {
+    const host = await openLive()
+    startSet(host)
+    play(clip.frames, 2)
+    expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('live')
+    // Standing still after the set: the screen counts the end down, then the set is checked.
+    play(still(0, 4.5).map(f => ({ ...f, t: f.t + 14.6 })), 0)
+    expect(host.querySelector('[data-live-ends]')).not.toBeNull()
+    play(still(0, 3).map(f => ({ ...f, t: f.t + 19.2 })), 0)
+    await settle()
+    expect(h.said).toContain('Set done.')
+    expect(h.stopped).toBeGreaterThan(0)
+    expect(host.querySelector('.fc-score b')).not.toBeNull()
+  })
+
+  it('keeps going until Finish set when hands-free is off, and remembers that', async () => {
+    const host = await openLive()
+    const sw = host.querySelector('[data-live-opts] [role="switch"]')
+    expect(sw.getAttribute('aria-checked')).toBe('true')
+    act(() => { sw.click() })
+    expect(JSON.parse(localStorage.getItem('og_live_coach')).handsFree).toBe(false)
+    startSet(host)
+    play(clip.frames, 2)
+    play(still(14.6, 10), 0)
+    await settle()
+    expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('live')
+    expect(host.querySelector('[data-live-ends]')).toBeNull()
+    expect(h.said).not.toContain('Set done.')
+  })
+
+  it('says only the count when asked, and a screen reader hears every rep when the voice is off', async () => {
+    const host = await openLive()
+    act(() => { button(host, 'Count only').click() })
+    startSet(host)
+    play(clip.frames.slice(0, 200), 2)
+    const told = h.said.slice(h.said.indexOf('Go.') + 1)
+    expect(told.length).toBeGreaterThan(0)
+    expect(told).toEqual(told.map((_, i) => String(i + 1)))
+    expect(h.said.some(s => s.startsWith('Rep '))).toBe(false)
+    expect(host.querySelector('[data-live-heard]').textContent).toBe('')
+    // Voice off: the same reps go to the screen reader, in full.
+    act(() => { button(host, 'Voice on').click() })
+    const before = h.said.length
+    play(clip.frames.slice(200), 2)
+    expect(h.said.length).toBe(before)
+    expect(host.querySelector('[data-live-heard]').textContent).toMatch(/^Rep \d: \d+\./)
+    // The reps so far, as a list a screen reader can walk, each with its score in words.
+    const items = host.querySelectorAll('.fc-live-list li')
+    expect(items.length).toBe(Number(host.querySelector('.fc-live-reps b').textContent))
+    expect(items[0].getAttribute('aria-label')).toMatch(/^Rep 1: \d+ out of 100\./)
+    expect(host.querySelector('.fc-live-rep strong').textContent).toMatch(/Good form|Some to fix|Needs work/)
+  })
+
+  it('says when it has lost you mid-set, once, and on screen until you are back', async () => {
+    const host = await openLive()
+    startSet(host)
+    play(clip.frames.slice(0, 120), 2)
+    play(nobody(6, 2.5), 0)
+    expect(host.querySelector('[data-live-track]')?.getAttribute('data-live-track')).toBe('out')
+    expect(host.querySelector('[role="alert"]').textContent).toContain('cannot see you')
+    play(nobody(8.5, 1), 0)
+    expect(h.said.filter(s => s.includes('cannot see you'))).toHaveLength(1)
+    play(clip.frames.slice(0, 60).map(f => ({ ...f, t: f.t + 10 })), 0)
+    expect(host.querySelector('[data-live-track]')).toBeNull()
+  })
+
+  it('puts the focus on the button that matters next', async () => {
+    const host = await openLive()
+    expect(document.activeElement?.textContent.trim()).toBe('Start')
+    startSet(host)
+    expect(document.activeElement?.textContent.trim()).toBe('Finish set')
   })
 })

@@ -78,6 +78,8 @@ describe('LiveCoach', () => {
     expect(repWords(good, tr, 'fixes')).toBe('3')
     expect(repWords(bad, tr, 'fixes')).toBe('2. Stand still.')
     expect(repWords(bad, tr, 'count')).toBe('2')
+    expect(repWords(bad, tr, 'guide')).toBe('2. Stand still.')
+    expect(repWords(good, tr, 'guide')).toBe('3')
   })
 
   it('ends a hands-free set a few seconds after the last rep, and the saved set stops there', () => {

@@ -217,15 +217,18 @@ export class LiveCoach {
   }
 }
 
-/** How much the voice says after a rep: everything (number, score, the fix or "Good."), the
- *  number and the fix when there is one, or the number alone. */
-export type VoiceDetail = 'all' | 'fixes' | 'count'
-export const VOICE_DETAILS: readonly VoiceDetail[] = ['all', 'fixes', 'count']
+/** How much the voice says. `guide` coaches each rep as it happens (guide.ts: the way out, the
+ *  turn, a warning when the form breaks) and after it says its number and the fix, the score
+ *  coming at the end of the set; `all` says each rep's number, score and fix or "Good."; `fixes`
+ *  the number and the fix when there is one; `count` the number alone. Every one of them says how
+ *  to get into position, "Go", the end of the set and its score. */
+export type VoiceDetail = 'guide' | 'all' | 'fixes' | 'count'
+export const VOICE_DETAILS: readonly VoiceDetail[] = ['guide', 'all', 'fixes', 'count']
 
 /** What to say after a rep. `tr` translates. */
 export function repWords(rep: LiveRep, tr: (s: string, ...a: Array<string | number>) => string, detail: VoiceDetail = 'all'): string {
   if (detail === 'count') return String(rep.n)
-  if (detail === 'fixes') return rep.fault ? String(rep.n) + '. ' + tr(rep.fault.cue) : String(rep.n)
+  if (detail === 'fixes' || detail === 'guide') return rep.fault ? String(rep.n) + '. ' + tr(rep.fault.cue) : String(rep.n)
   const head = tr('Rep {0}: {1}.', rep.n, rep.score)
   if (!rep.fault) return head + ' ' + tr('Good.')
   return head + ' ' + tr(rep.fault.cue)

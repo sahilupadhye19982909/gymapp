@@ -13,7 +13,7 @@ export interface LivePrefs {
 }
 
 export const LIVE_PREFS_KEY = 'og_live_coach'
-export const LIVE_PREFS_DEFAULT: LivePrefs = { voice: true, detail: 'all', handsFree: true }
+export const LIVE_PREFS_DEFAULT: LivePrefs = { voice: true, detail: 'guide', handsFree: true }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 const store = (): Store | null => { try { return globalThis.localStorage ?? null } catch { return null } }

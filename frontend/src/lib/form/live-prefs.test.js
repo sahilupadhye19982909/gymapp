@@ -4,8 +4,8 @@ import { readLivePrefs, writeLivePrefs, cleanLivePrefs, LIVE_PREFS_DEFAULT, LIVE
 const mem = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m } }
 
 describe('live coach choices', () => {
-  it('start at the defaults: voice on, everything said, hands-free on', () => {
-    expect(readLivePrefs(mem())).toEqual({ voice: true, detail: 'all', handsFree: true })
+  it('start at the defaults: voice on, guiding every rep, hands-free on', () => {
+    expect(readLivePrefs(mem())).toEqual({ voice: true, detail: 'guide', handsFree: true })
     expect(readLivePrefs(null)).toEqual(LIVE_PREFS_DEFAULT)
   })
 

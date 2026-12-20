@@ -7,9 +7,11 @@ const L = { shank: 43, thigh: 43, torso: 52, upper: 30, fore: 27 }
 const rad = d => (d * Math.PI) / 180
 
 /** p: { knee (interior deg), shank (lean fwd deg), lean (torso fwd deg), arm (upper arm fwd from down, deg),
- *       elbow (interior deg), heel (cm the heel is lifted), dx (cm the ankle drifts forward), farVis } */
+ *       elbow (interior deg), heel (cm the heel is lifted), dx (cm the ankle drifts forward), farVis,
+ *       tilt (the whole body tipped forward about the ankle, deg: about 78 is a plank; arms pointing
+ *       at the floor then need arm = tilt), ax (the ankle's x in px, 400 by default) } */
 export function figure(p) {
-  const ax = 400 + (p.dx || 0) * K, ay = 1700
+  const ax = (p.ax ?? 400) + (p.dx || 0) * K, ay = 1700
   const A = [ax, ay]
   const sh = rad(p.shank ?? 0)
   const Kn = [A[0] + L.shank * K * Math.sin(sh), A[1] - L.shank * K * Math.cos(sh)]
@@ -34,6 +36,13 @@ export function figure(p) {
   for (const k of [1, 2, 3, 4, 5, 6, 9, 10]) { pts[k] = nose; vis[k] = 0.9 }
   for (const k of [17, 19, 21]) { pts[k] = Wr; vis[k] = 0.05 }
   for (const k of [18, 20, 22]) { pts[k] = Wr; vis[k] = 0.9 }
+  if (p.tilt) {
+    const a = rad(p.tilt), c = Math.cos(a), s = Math.sin(a)
+    for (let k = 0; k < pts.length; k++) {
+      const dx = pts[k][0] - A[0], dy = pts[k][1] - A[1]
+      pts[k] = [A[0] + dx * c - dy * s, A[1] + dx * s + dy * c]
+    }
+  }
   return { pts, vis }
 }
 

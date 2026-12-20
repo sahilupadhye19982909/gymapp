@@ -70,7 +70,7 @@ afterEach(() => { vi.useRealTimers(); act(() => { mounted.splice(0).forEach(r =>
 
 /** Frames until the coach is ready, then Start and the countdown: the set is live. */
 function startSet(host) {
-  play(clip.frames.slice(0, 45), 0)
+  play(still(0, 1.5), 0)
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   act(() => { button(host, 'Start').click() })
   act(() => { vi.advanceTimersByTime(3000) })
@@ -97,26 +97,48 @@ describe('Live coach', () => {
     expect(host.querySelector('.fc-live-stage').classList.contains('mirror')).toBe(true)
   })
 
-  it('counts the reps out loud and saves the finished set like a filmed one', async () => {
+  it('coaches the set from getting into position to the score, and saves it like a filmed one', async () => {
     const host = await openLive()
-    play(clip.frames.slice(0, 45), 0)
+    expect(host.querySelector('[data-live-setup]').textContent).toBe('Get into position: stand tall, arms straight at your sides, side on to the phone.')
+    play(still(0, 1.5), 0)
     expect(host.querySelector('[data-framing]').getAttribute('data-framing')).toBe('ready')
+    expect(host.querySelector('[data-framing]').textContent).toBe('You are in position. Ready when you are.')
+    expect(h.said[0]).toBe('Get into position: stand tall, arms straight at your sides, side on to the phone.')
+    h.said.length = 0
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     act(() => { button(host, 'Start').click() })
     expect(host.querySelector('.fc-live-count').textContent).toBe('3')
     act(() => { vi.advanceTimersByTime(3000) })
     vi.useRealTimers()
     expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('live')
-    expect(h.said.slice(0, 4)).toEqual(['3', '2', '1', 'Go.'])
+    expect(h.said).toEqual(['3', '2', '1', 'Go. Curl.'])
 
-    play(clip.frames, 2)
-    const told = h.said.filter(s => s.startsWith('Rep '))
-    expect(told.length).toBeGreaterThanOrEqual(3)
-    expect(told[0]).toMatch(/^Rep 1: \d+\./)
-    expect(Number(host.querySelector('.fc-live-reps b').textContent)).toBe(told.length)
+    // Each rep: "Curl." on the way up, "Lower slowly." at the top, then its number.
+    // The cue on screen, read every fifth of a second.
+    const moves = []
+    for (let i = 0; i < clip.frames.length; i += 6) {
+      play(clip.frames.slice(i, i + 6), 2)
+      const m = host.querySelector('[data-live-move]')
+      if (m && moves.at(-1) !== m.textContent) moves.push(m.textContent)
+    }
+    // The first "Curl." is left out: "Go. Curl." is still being said. Nothing is said late.
+    expect(h.said.filter(s => s === 'Curl.').length).toBeGreaterThanOrEqual(2)
+    expect(h.said.filter(s => s === 'Lower slowly.').length).toBeGreaterThanOrEqual(3)
+    const set = h.said.slice(h.said.indexOf('Go. Curl.') + 1)
+    // Every rep is counted, in order, each after its "Lower slowly."; the way-out cue gives way
+    // when the count is still being said (these synthetic reps have no rest between them).
+    const counts = set.filter(s => /^\d$/.test(s))
+    expect(counts).toEqual(counts.map((_, i) => String(i + 1)))
+    expect(counts.length).toBeGreaterThanOrEqual(3)
+    expect(set.indexOf('Lower slowly.')).toBeLessThan(set.indexOf('1'))
+    expect(moves.slice(0, 4)).toEqual(['Curl.', 'Lower slowly.', 'Curl.', 'Lower slowly.'])
+    expect(Number(host.querySelector('.fc-live-reps b').textContent)).toBeGreaterThanOrEqual(3)
 
+    h.said.length = 0
     act(() => { button(host, 'Finish set').click() })
     await settle()
+    expect(h.said[0]).toBe('Set done. Lower the weight and rest.')
+    expect(h.said[1]).toMatch(/^Your score: \d+ out of 100\. (Clean set\. Well done\.|Main thing to work on: )/)
     expect(h.stopped).toBeGreaterThan(0)
     expect(host.querySelector('.fc-score b')).not.toBeNull()
     expect(host.querySelector('[data-live-note]')).not.toBeNull()
@@ -125,6 +147,38 @@ describe('Live coach', () => {
     expect(fc.live).toBe(true)
     expect(fc.reps).toHaveLength(4)
     expect(JSON.stringify(fc)).not.toMatch(/"lm"|blob:/)
+  })
+
+  it('says what is wrong with the starting position until it is right', async () => {
+    const host = await openLive()
+    // Said once the setup sentence is over, not on top of it.
+    const bent = synthClip({ sec: 10, frame: () => ({ knee: 178, lean: 2, arm: 3, elbow: 90 }) }).frames
+    play(bent.slice(0, 90), 0)
+    expect(h.said).toEqual(['Get into position: stand tall, arms straight at your sides, side on to the phone.'])
+    play(bent.slice(90), 0)
+    const status = host.querySelector('[data-framing]')
+    expect(status.getAttribute('data-framing')).toBe('position')
+    expect(status.textContent).toBe('Let your arm hang straight to start.')
+    expect(h.said.filter(s => s === 'Let your arm hang straight to start.')).toHaveLength(1)
+    // Tapping Start waits for the position, then counts down on its own.
+    act(() => { button(host, 'Start').click() })
+    expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('waiting')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    play(still(10, 1.5), 0)
+    expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('countdown')
+    vi.useRealTimers()
+  })
+
+  it('says each rep with its score when Every rep is picked', async () => {
+    const host = await openLive()
+    act(() => { button(host, 'Every rep').click() })
+    expect(host.textContent).toContain('After each rep: its number, its score and what to fix.')
+    startSet(host)
+    play(clip.frames, 2)
+    const told = h.said.filter(s => s.startsWith('Rep '))
+    expect(told.length).toBeGreaterThanOrEqual(3)
+    expect(told[0]).toMatch(/^Rep 1: \d+\./)
+    expect(h.said).not.toContain('Curl.')
   })
 
   it('explains a blocked camera and goes back to filming', async () => {
@@ -152,7 +206,8 @@ describe('Live coach', () => {
     expect(host.querySelector('[data-live-ends]')).not.toBeNull()
     play(still(0, 3).map(f => ({ ...f, t: f.t + 19.2 })), 0)
     await settle()
-    expect(h.said).toContain('Set done.')
+    expect(h.said).toContain('Set done. Lower the weight and rest.')
+    expect(h.said.some(s => s.startsWith('Your score: '))).toBe(true)
     expect(h.stopped).toBeGreaterThan(0)
     expect(host.querySelector('.fc-score b')).not.toBeNull()
   })
@@ -169,7 +224,7 @@ describe('Live coach', () => {
     await settle()
     expect(host.querySelector('[data-fc-live]').getAttribute('data-fc-live')).toBe('live')
     expect(host.querySelector('[data-live-ends]')).toBeNull()
-    expect(h.said).not.toContain('Set done.')
+    expect(h.said.some(s => s.startsWith('Set done.'))).toBe(false)
   })
 
   it('says only the count when asked, and a screen reader hears every rep when the voice is off', async () => {
@@ -177,7 +232,7 @@ describe('Live coach', () => {
     act(() => { button(host, 'Count only').click() })
     startSet(host)
     play(clip.frames.slice(0, 200), 2)
-    const told = h.said.slice(h.said.indexOf('Go.') + 1)
+    const told = h.said.slice(h.said.indexOf('Go. Curl.') + 1)
     expect(told.length).toBeGreaterThan(0)
     expect(told).toEqual(told.map((_, i) => String(i + 1)))
     expect(h.said.some(s => s.startsWith('Rep '))).toBe(false)
@@ -213,5 +268,23 @@ describe('Live coach', () => {
     expect(document.activeElement?.textContent.trim()).toBe('Start')
     startSet(host)
     expect(document.activeElement?.textContent.trim()).toBe('Finish set')
+  })
+
+  it('warns during a rep when the form breaks, and says a repeated fix only once', async () => {
+    const swing = synthClip({ sec: 12.5, frame: t => ({ knee: 178, lean: 2 + 25 * ph(t, 3), arm: 3, elbow: 172 - 130 * ph(t, 3) }) })
+    const host = await openLive()
+    startSet(host)
+    let warned = false
+    for (let i = 0; i < swing.frames.length; i += 6) {
+      play(swing.frames.slice(i, i + 6), 2)
+      if (host.querySelector('[data-live-move="warn"]')?.textContent === 'Stand still.') warned = true
+    }
+    expect(warned).toBe(true)
+    const set = h.said.slice(h.said.indexOf('Go. Curl.') + 1)
+    expect(set.filter(s => s === 'Stand still.').length).toBeGreaterThanOrEqual(3)
+    const fixes = set.filter(s => /^\d+\. /.test(s))
+    expect(fixes).toEqual(['1. Stand still. Do not swing your body to move the weight.'])
+    expect(set).toContain('2')
+    expect(set).toContain('3')
   })
 })

@@ -77,3 +77,31 @@ describe('the sides of the screen', () => {
     expect(rule(css, '#timer')).toMatch(/max-width:520px;margin-inline:auto/)
   })
 })
+
+describe('the live coach (components/FormCheck)', () => {
+  const fc = readFileSync(resolve(process.cwd(), 'src/components/FormCheck/form-check.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const block = query => {
+    const at = fc.indexOf(`@media ${query}{`)
+    expect(at, query).toBeGreaterThanOrEqual(0)
+    let depth = 0
+    for (let i = fc.indexOf('{', at); i < fc.length; i++) {
+      if (fc[i] === '{') depth++
+      else if (fc[i] === '}' && --depth === 0) return fc.slice(at, i + 1)
+    }
+    throw new Error('unclosed ' + query)
+  }
+
+  it('puts the camera beside the guidance when the screen is held sideways', () => {
+    const side = block('(orientation:landscape) and (min-width:600px)')
+    expect(side).toMatch(/\.fc-live\{display:grid;grid-template-columns:minmax\(0,1\.7fr\)/)
+    expect(side).toMatch(/\.fc-live-stage\{position:sticky;top:0/)
+  })
+
+  it('gives the camera more than a 640px sheet on a wide screen', () => {
+    expect(block('(min-width:800px),(orientation:landscape) and (min-width:600px)')).toMatch(/\.sheet:has\(\.fc-live\)\{[^}]*max-width:min\(1240px/)
+  })
+
+  it('keeps Start and Finish set above the fold on a phone held sideways', () => {
+    expect(block('(orientation:landscape) and (min-width:600px) and (max-height:539px)')).toMatch(/\.fc-live-side \.fc-actions\{order:-1\}/)
+  })
+})

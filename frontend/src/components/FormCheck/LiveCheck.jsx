@@ -302,60 +302,64 @@ export default function LiveCheck({ pattern, heightCm, limits, base, onDone, onC
         </div>}
       </div>
     </div>
-    <div className="vh" aria-live="polite" aria-atomic="true" data-live-heard>{heard}</div>
+    {/* Everything but the camera: under it on a phone held upright, beside it held sideways or on
+        a wide screen, so the picture, the count and the cues stay in view from a few metres away. */}
+    <div className="fc-live-side">
+      <div className="vh" aria-live="polite" aria-atomic="true" data-live-heard>{heard}</div>
 
-    {phase === 'error' && <div className="fc-warn" role="alert"><Icon name="info" /><span>{CAMERA_ERROR()[error] || CAMERA_ERROR().unavailable}</span></div>}
-    {phase === 'starting' && <div className="muted small" aria-busy="true">{t('Starting the camera and the tracker…')}</div>}
+      {phase === 'error' && <div className="fc-warn" role="alert"><Icon name="info" /><span>{CAMERA_ERROR()[error] || CAMERA_ERROR().unavailable}</span></div>}
+      {phase === 'starting' && <div className="muted small" aria-busy="true">{t('Starting the camera and the tracker…')}</div>}
 
-    {(phase === 'framing' || phase === 'waiting') && <div className="fc-hint fc-live-setup" data-live-setup><Icon name="personCircle" /><span>{t(guide.setup)}</span></div>}
-    {(phase === 'framing' || phase === 'waiting') && <div className={'fc-live-frame' + (frame.ready ? ' ok' : '')} role="status" data-framing={frame.ready ? 'ready' : frame.issue?.startsWith('pos:') ? 'position' : frame.issue}>
-      <Icon name={frame.ready ? 'checkCircle' : 'info'} />
-      <span>{frame.ready ? (guide.start.length ? t('You are in position. Ready when you are.') : t('You are in the picture. Ready when you are.')) : issueText}</span>
-    </div>}
-    {phase === 'waiting' && <div className="muted small">{t('The countdown starts as soon as you are in position.')}</div>}
-    {setup && track === 'slow' && <div className="fc-warn" role="status" data-live-track="slow"><Icon name="warning" /><span>{TRACKING().slow}</span></div>}
-    {phase === 'live' && trackText && <div className="vh" role="alert">{trackText}</div>}
-    {phase === 'live' && endsIn != null && <div className="fc-live-ends" role="status" data-live-ends={endsIn}>{t('The set ends in {0} s. Do another rep to keep going.', endsIn)}</div>}
-    {phase === 'live' && <div className="muted small">{prefs.handsFree
-      ? t('{0} s of {1} s. The set ends on its own when you stop, or tap Finish set.', secs, LIVE_MAX_SEC)
-      : t('{0} s of {1} s. Finish the set, then tap Finish set.', secs, LIVE_MAX_SEC)}</div>}
-    {phase === 'live' && reps.length > 0 && <ol className="fc-reps fc-live-list" aria-label={t('Reps so far')}>
-      {reps.map(r => <li key={r.n} className={'fc-chip ' + tone(r.score)} aria-label={t('Rep {0}: {1} out of 100', r.n, r.score) + '. ' + (r.fault ? t(r.fault.cue) : t('Good.'))}>
-        <small aria-hidden="true">{r.n}</small><b aria-hidden="true">{r.score}</b>
-      </li>)}
-    </ol>}
-
-    <div className="fc-actions">
-      {phase === 'framing' && <Button ref={primary} variant="primary" icon="play" onClick={() => (frame.ready ? countdown() : go('waiting'))}>{t('Start')}</Button>}
-      {phase === 'waiting' && <Button variant="primary" icon="play" onClick={countdown}>{t('Start anyway')}</Button>}
-      {phase === 'live' && <Button ref={primary} variant="primary" icon="stop" className="fc-live-finish" onClick={() => { void finish() }}>{t('Finish set')}</Button>}
-      {phase === 'finishing' && <Button variant="primary" disabled aria-busy="true">{t('Checking your form')}</Button>}
-      <div className="fc-live-tools">
-        {canSpeak && <Button size="sm" variant="ghost" icon={voice ? 'speaker' : 'bellSlash'} aria-pressed={voice} onClick={() => setPref('voice', !prefs.voice)}>{voice ? t('Voice on') : t('Voice off')}</Button>}
-        {setup && <Button size="sm" variant="ghost" icon="repeat" onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}>{t('Flip camera')}</Button>}
-        {phase !== 'live' && phase !== 'finishing' && <Button size="sm" variant="ghost" onClick={onCancel}>{t('Back')}</Button>}
-      </div>
-    </div>
-    {setup && phase !== 'error' && <div className="fc-live-opts" data-live-opts>
-      {voice && <div className="fc-live-opt">
-        <div className="muted small" id="fc-live-detail">{t('What the voice says')}</div>
-        <Segmented ariaLabelledby="fc-live-detail" value={prefs.detail} onChange={v => setPref('detail', v)}
-          options={[{ value: 'guide', label: t('Guide me') }, { value: 'all', label: t('Every rep') }, { value: 'fixes', label: t('Count and fixes') }, { value: 'count', label: t('Count only') }]} />
-        <div className="muted small fc-note">{{
-          guide: t('Coaches every rep as you move, says what to fix, and gives your score at the end.'),
-          all: t('After each rep: its number, its score and what to fix.'),
-          fixes: t('After each rep: its number, and what to fix when there is something.'),
-          count: t('Only counts your reps.')
-        }[prefs.detail]}</div>
+      {(phase === 'framing' || phase === 'waiting') && <div className="fc-hint fc-live-setup" data-live-setup><Icon name="personCircle" /><span>{t(guide.setup)}</span></div>}
+      {(phase === 'framing' || phase === 'waiting') && <div className={'fc-live-frame' + (frame.ready ? ' ok' : '')} role="status" data-framing={frame.ready ? 'ready' : frame.issue?.startsWith('pos:') ? 'position' : frame.issue}>
+        <Icon name={frame.ready ? 'checkCircle' : 'info'} />
+        <span>{frame.ready ? (guide.start.length ? t('You are in position. Ready when you are.') : t('You are in the picture. Ready when you are.')) : issueText}</span>
       </div>}
-      <div className="fc-live-opt fc-live-row">
-        <span id="fc-live-hands">
-          <span>{t('End the set on its own')}</span>
-          <span className="muted small">{t('When you stop for a few seconds after a rep, so you need not walk to the phone.')}</span>
-        </span>
-        <Switch aria-labelledby="fc-live-hands" checked={prefs.handsFree} onChange={v => setPref('handsFree', v)} />
+      {phase === 'waiting' && <div className="muted small">{t('The countdown starts as soon as you are in position.')}</div>}
+      {setup && track === 'slow' && <div className="fc-warn" role="status" data-live-track="slow"><Icon name="warning" /><span>{TRACKING().slow}</span></div>}
+      {phase === 'live' && trackText && <div className="vh" role="alert">{trackText}</div>}
+      {phase === 'live' && endsIn != null && <div className="fc-live-ends" role="status" data-live-ends={endsIn}>{t('The set ends in {0} s. Do another rep to keep going.', endsIn)}</div>}
+      {phase === 'live' && <div className="muted small">{prefs.handsFree
+        ? t('{0} s of {1} s. The set ends on its own when you stop, or tap Finish set.', secs, LIVE_MAX_SEC)
+        : t('{0} s of {1} s. Finish the set, then tap Finish set.', secs, LIVE_MAX_SEC)}</div>}
+      {phase === 'live' && reps.length > 0 && <ol className="fc-reps fc-live-list" aria-label={t('Reps so far')}>
+        {reps.map(r => <li key={r.n} className={'fc-chip ' + tone(r.score)} aria-label={t('Rep {0}: {1} out of 100', r.n, r.score) + '. ' + (r.fault ? t(r.fault.cue) : t('Good.'))}>
+          <small aria-hidden="true">{r.n}</small><b aria-hidden="true">{r.score}</b>
+        </li>)}
+      </ol>}
+
+      <div className="fc-actions">
+        {phase === 'framing' && <Button ref={primary} variant="primary" icon="play" onClick={() => (frame.ready ? countdown() : go('waiting'))}>{t('Start')}</Button>}
+        {phase === 'waiting' && <Button variant="primary" icon="play" onClick={countdown}>{t('Start anyway')}</Button>}
+        {phase === 'live' && <Button ref={primary} variant="primary" icon="stop" className="fc-live-finish" onClick={() => { void finish() }}>{t('Finish set')}</Button>}
+        {phase === 'finishing' && <Button variant="primary" disabled aria-busy="true">{t('Checking your form')}</Button>}
+        <div className="fc-live-tools">
+          {canSpeak && <Button size="sm" variant="ghost" icon={voice ? 'speaker' : 'bellSlash'} aria-pressed={voice} onClick={() => setPref('voice', !prefs.voice)}>{voice ? t('Voice on') : t('Voice off')}</Button>}
+          {setup && <Button size="sm" variant="ghost" icon="repeat" onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}>{t('Flip camera')}</Button>}
+          {phase !== 'live' && phase !== 'finishing' && <Button size="sm" variant="ghost" onClick={onCancel}>{t('Back')}</Button>}
+        </div>
       </div>
-    </div>}
-    {info && <div className="muted small fc-note" data-live-info>{t('Tracking on this device ({0}, {1} model). Nothing is recorded or uploaded.', info.delegate === 'GPU' ? t('graphics chip') : t('processor'), info.model === 'full' ? t('full') : t('light'))}</div>}
+      {setup && phase !== 'error' && <div className="fc-live-opts" data-live-opts>
+        {voice && <div className="fc-live-opt">
+          <div className="muted small" id="fc-live-detail">{t('What the voice says')}</div>
+          <Segmented ariaLabelledby="fc-live-detail" value={prefs.detail} onChange={v => setPref('detail', v)}
+            options={[{ value: 'guide', label: t('Guide me') }, { value: 'all', label: t('Every rep') }, { value: 'fixes', label: t('Count and fixes') }, { value: 'count', label: t('Count only') }]} />
+          <div className="muted small fc-note">{{
+            guide: t('Coaches every rep as you move, says what to fix, and gives your score at the end.'),
+            all: t('After each rep: its number, its score and what to fix.'),
+            fixes: t('After each rep: its number, and what to fix when there is something.'),
+            count: t('Only counts your reps.')
+          }[prefs.detail]}</div>
+        </div>}
+        <div className="fc-live-opt fc-live-row">
+          <span id="fc-live-hands">
+            <span>{t('End the set on its own')}</span>
+            <span className="muted small">{t('When you stop for a few seconds after a rep, so you need not walk to the phone.')}</span>
+          </span>
+          <Switch aria-labelledby="fc-live-hands" checked={prefs.handsFree} onChange={v => setPref('handsFree', v)} />
+        </div>
+      </div>}
+      {info && <div className="muted small fc-note" data-live-info>{t('Tracking on this device ({0}, {1} model). Nothing is recorded or uploaded.', info.delegate === 'GPU' ? t('graphics chip') : t('processor'), info.model === 'full' ? t('full') : t('light'))}</div>}
+    </div>
   </div>
 }

@@ -12,7 +12,8 @@ export interface Framing { ok: boolean; issue: FramingIssue | null; view: ViewId
 /** The points that must be in the frame for the checks: head, shoulders, hips, knees, ankles. */
 const KEY = [LM.NOSE, LM.LEFT_SHOULDER, LM.RIGHT_SHOULDER, LM.LEFT_HIP, LM.RIGHT_HIP, LM.LEFT_KNEE, LM.RIGHT_KNEE, LM.LEFT_ANKLE, LM.RIGHT_ANKLE]
 const EDGE = 0.02
-/** The body (nose to the lower ankle) should fill at least this much of the frame's height. */
+/** The body (its key points, along whichever of the frame's height or width it lies) should fill
+ *  at least this much of it: standing it is the height, lying (a push-up, a bench) the width. */
 export const MIN_BODY = 0.4
 /** And at most this much, leaving room to move. */
 export const MAX_BODY = 0.95
@@ -38,8 +39,8 @@ export function framingOf(found: boolean, lm: ArrayLike<number>, width: number, 
   const whole = seen(LM.NOSE) && inside(LM.NOSE) &&
     pairOk(LM.LEFT_SHOULDER, LM.RIGHT_SHOULDER) && pairOk(LM.LEFT_HIP, LM.RIGHT_HIP) &&
     pairOk(LM.LEFT_KNEE, LM.RIGHT_KNEE) && pairOk(LM.LEFT_ANKLE, LM.RIGHT_ANKLE)
-  const ys = KEY.map(k => lm[k * 4 + 1] as number)
-  const span = Math.max(...ys) - Math.min(...ys)
+  const ys = KEY.map(k => lm[k * 4 + 1] as number), xs = KEY.map(k => lm[k * 4] as number)
+  const span = Math.max(Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs))
   if (!whole) return { ok: false, issue: span > MAX_BODY ? 'too-close' : 'not-whole', view }
   if (span > MAX_BODY) return { ok: false, issue: 'too-close', view }
   if (span < MIN_BODY) return { ok: false, issue: 'too-far', view }
@@ -48,21 +49,26 @@ export function framingOf(found: boolean, lm: ArrayLike<number>, width: number, 
   return { ok: true, issue: null, view }
 }
 
+/** The whole body is in the picture, whatever the distance or the angle: what the set's numbers
+ *  need. During the set the coach cuts what comes after the body last was (the walk to the phone). */
+export const inView = (f: Framing): boolean => f.issue !== 'no-person' && f.issue !== 'not-whole' && f.issue !== 'too-close'
+
 /** Framing held over time: ready once it has been fine for `hold` seconds in a row; the issue
  *  shown is the one seen most in the last second, so one odd frame does not make it flicker. */
-export class FramingWatch {
+export class FramingWatch<I extends string = FramingIssue> {
   private okSince: number | null = null
-  private recent: Array<{ t: number; issue: FramingIssue | null }> = []
+  private recent: Array<{ t: number; issue: I | null }> = []
   private hold: number
   constructor(hold = 1) { this.hold = hold }
-  see(t: number, f: Framing): { ready: boolean; issue: FramingIssue | null } {
+  /** `f.issue` may be any string: the live coach also holds the starting position this way. */
+  see(t: number, f: { ok: boolean; issue: I | null }): { ready: boolean; issue: I | null } {
     this.recent.push({ t, issue: f.issue })
     while (this.recent.length && (this.recent[0] as { t: number }).t < t - 1) this.recent.shift()
     if (f.ok) { if (this.okSince == null) this.okSince = t } else this.okSince = null
     const ready = this.okSince != null && t - this.okSince >= this.hold
-    const counts = new Map<FramingIssue | null, number>()
+    const counts = new Map<I | null, number>()
     for (const r of this.recent) counts.set(r.issue, (counts.get(r.issue) ?? 0) + 1)
-    let issue: FramingIssue | null = null, most = -1
+    let issue: I | null = null, most = -1
     for (const [k, n] of counts) if (n > most) { most = n; issue = k }
     return { ready, issue: ready ? null : issue }
   }

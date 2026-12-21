@@ -20,6 +20,12 @@ public class MainActivity extends BridgeActivity {
     private float barBottom = -1;
     private int barTopPx = -1;
     private int barBottomPx = -1;
+    // The sides: a phone held sideways has its navigation bar (three buttons) and its camera
+    // cutout on the left or the right, not at the top and the bottom.
+    private float barLeft = -1;
+    private float barRight = -1;
+    private int barLeftPx = 0;
+    private int barRightPx = 0;
     // How much of the page the soft keyboard covers, in CSS pixels; 0 while it is down.
     private float keyboard = 0;
 
@@ -116,7 +122,8 @@ public class MainActivity extends BridgeActivity {
      * env(safe-area-inset-*), and on some cold starts not even that, so the tab bar sat under the
      * navigation bar (with three buttons, a tap on a tab hit Home or Recents) and now and then the
      * header sat under the status bar. The window's own insets go to the page as --native-sat and
-     * --native-sab, which index.css takes over env() wherever they are larger.
+     * --native-sab, which index.css takes over env() wherever they are larger. Held sideways, the
+     * navigation bar and the cutout move to a side: those go as --native-sal and --native-sar.
      *
      * Only the part of a bar that actually lies over the WebView is passed (#573): some systems
      * (a Fairphone on Murena OS) draw the app under the status bar before Android 15 too, and on
@@ -136,6 +143,8 @@ public class MainActivity extends BridgeActivity {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             barTopPx = bars.top;
             barBottomPx = bars.bottom;
+            barLeftPx = bars.left;
+            barRightPx = bars.right;
             float density = v.getResources().getDisplayMetrics().density;
             // The keyboard still only from Android 15 on: older versions resize the window themselves.
             float kb = Build.VERSION.SDK_INT < 35 ? 0 : coveredByKeyboard(v, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom) / density;
@@ -155,6 +164,8 @@ public class MainActivity extends BridgeActivity {
                 // writes them again (it skips an unchanged top/bottom).
                 barTop = -1;
                 barBottom = -1;
+                barLeft = -1;
+                barRight = -1;
                 applyBars(view);
                 view.evaluateJavascript(keyboardScript(keyboard), null);
             }
@@ -193,20 +204,28 @@ public class MainActivity extends BridgeActivity {
         int[] at = new int[2];
         web.getLocationInWindow(at);
         int windowHeight = web.getRootView().getHeight();
+        int windowWidth = web.getRootView().getWidth();
         float density = web.getResources().getDisplayMetrics().density;
         float top = overlapTop(barTopPx, at[1]) / density;
         float bottom = windowHeight > 0 ? overlapBottom(barBottomPx, at[1] + web.getHeight(), windowHeight) / density : 0;
-        if (top == barTop && bottom == barBottom) return;
+        // The same sums turned on their side: a left bar is a top bar measured along x.
+        float left = overlapTop(barLeftPx, at[0]) / density;
+        float right = windowWidth > 0 ? overlapBottom(barRightPx, at[0] + web.getWidth(), windowWidth) / density : 0;
+        if (top == barTop && bottom == barBottom && left == barLeft && right == barRight) return;
         barTop = top;
         barBottom = bottom;
-        web.evaluateJavascript(barsScript(barTop, barBottom), null);
+        barLeft = left;
+        barRight = right;
+        web.evaluateJavascript(barsScript(barTop, barBottom, barLeft, barRight), null);
     }
 
     /** Float.toString: a decimal point in every locale, where String.format could write a comma. */
-    static String barsScript(float top, float bottom) {
+    static String barsScript(float top, float bottom, float left, float right) {
         return "(function(e){if(!e)return;"
                 + "e.style.setProperty('--native-sat','" + Float.toString(top) + "px');"
-                + "e.style.setProperty('--native-sab','" + Float.toString(bottom) + "px')"
+                + "e.style.setProperty('--native-sab','" + Float.toString(bottom) + "px');"
+                + "e.style.setProperty('--native-sal','" + Float.toString(left) + "px');"
+                + "e.style.setProperty('--native-sar','" + Float.toString(right) + "px')"
                 + "})(document.documentElement)";
     }
 

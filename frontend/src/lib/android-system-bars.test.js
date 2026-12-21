@@ -15,13 +15,16 @@ describe('the system bars on Android', () => {
   it('the stylesheet takes the larger of env() and what the app passes', () => {
     expect(css).toMatch(/--sat:max\(env\(safe-area-inset-top,0px\),var\(--native-sat,0px\)\);/)
     expect(css).toMatch(/--sab:max\(env\(safe-area-inset-bottom,0px\),var\(--native-sab,0px\)\);/)
+    // The sides, for a phone held sideways (the navigation bar and the cutout move there).
+    expect(css).toMatch(/--sal:max\(env\(safe-area-inset-left,0px\),var\(--native-sal,0px\)\);/)
+    expect(css).toMatch(/--sar:max\(env\(safe-area-inset-right,0px\),var\(--native-sar,0px\)\);/)
   })
 
   it('nothing reads env(safe-area-inset-*) around the two variables', () => {
     const dir = new URL('../', import.meta.url)
     for (const f of readdirSync(dir).filter(n => n.endsWith('.css'))) {
       const uses = read('../' + f).match(/env\(safe-area-inset-[a-z]+/g) || []
-      expect({ f, uses }).toEqual({ f, uses: f === 'index.css' ? ['env(safe-area-inset-bottom', 'env(safe-area-inset-top'] : [] })
+      expect({ f, uses }).toEqual({ f, uses: f === 'index.css' ? ['env(safe-area-inset-bottom', 'env(safe-area-inset-top', 'env(safe-area-inset-left', 'env(safe-area-inset-right'] : [] })
     }
   })
 
@@ -29,6 +32,8 @@ describe('the system bars on Android', () => {
     expect(activity).toMatch(/WindowInsetsCompat\.Type\.systemBars\(\) \| WindowInsetsCompat\.Type\.displayCutout\(\)/)
     expect(activity).toContain("'--native-sat'")
     expect(activity).toContain("'--native-sab'")
+    expect(activity).toContain("'--native-sal'")
+    expect(activity).toContain("'--native-sar'")
     // In CSS pixels, not the device's.
     expect(activity).toMatch(/getDisplayMetrics\(\)\.density/)
   })

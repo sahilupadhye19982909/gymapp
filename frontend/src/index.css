@@ -107,6 +107,12 @@
      the bars does not count them twice. */
   --sab:max(env(safe-area-inset-bottom,0px),var(--native-sab,0px));
   --sat:max(env(safe-area-inset-top,0px),var(--native-sat,0px));
+  /* The sides, which only a phone held sideways has: the notch or camera cutout sits on one of
+     them (on Android 15 the three-button navigation bar too, which MainActivity passes as
+     --native-sal and --native-sar). The body steps in by them, so the page's column centres in
+     what is left, and what runs edge to edge (the tab bar, a sheet, the rest timer) keeps clear. */
+  --sal:max(env(safe-area-inset-left,0px),var(--native-sal,0px));
+  --sar:max(env(safe-area-inset-right,0px),var(--native-sar,0px));
   /* height of the connection indicator under the status bar, 0 while there is none — set by
      components/SyncBanner.jsx. Whatever starts at the top of the screen starts below it. */
   --conn:0px;
@@ -237,6 +243,7 @@ body{
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   touch-action:manipulation;
   font-variant-numeric:tabular-nums;
+  padding-left:var(--sal);padding-right:var(--sar);
 }
 /* Opened from the Home Screen on iOS 26 the page is laid out one status bar short of the screen it
    is drawn on (WebKit bug 301108: viewport-fit=cover with the black-translucent status bar puts the
@@ -754,7 +761,7 @@ h4.sec{
 #tabbar{
   position:fixed;inset-inline-start:0;inset-inline-end:0;bottom:0;z-index:50;
   display:flex;justify-content:space-around;align-items:flex-end;
-  padding:7px 6px calc(6px + var(--sab));
+  padding:7px calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));
   background:var(--bg-el);background:color-mix(in srgb,var(--bg-el) 94%,transparent);
   -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
   border-top:var(--hair) solid var(--sep-op);
@@ -2305,6 +2312,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    sits just above the tab bar. */
 #timer{
   position:fixed;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(88px + var(--sab));z-index:60;
+  left:calc(12px + var(--sal));right:calc(12px + var(--sar));max-width:520px;margin-inline:auto;
   /* nearly opaque: the set rows underneath were reading through the old 82% and made the
      clock hard to pick out mid-set. The blur stays, so it still sits above the page. */
   background:var(--surface-raised);background:color-mix(in srgb,var(--surface-raised) 97%,transparent);
@@ -2369,7 +2377,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 /* Docked on the workout screen: edge to edge, flush with the bottom, the home indicator's inset
    inside it. */
 body.no-tabbar #timer{
-  inset-inline-start:0;inset-inline-end:0;bottom:0;
+  inset-inline-start:0;inset-inline-end:0;bottom:0;left:var(--sal);right:var(--sar);
   border-radius:var(--r-xl) var(--r-xl) 0 0;padding:14px 14px calc(10px + var(--sab));
   box-shadow:inset 0 var(--hair) 0 var(--raised-line),0 -10px 30px -14px rgba(0,0,0,.55);
 }
@@ -2433,6 +2441,10 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   overflow-y:auto;overflow-x:hidden;scroll-padding-bottom:calc(20px + var(--sab));
   animation:sheetup .34s var(--ease);
   overscroll-behavior:contain;touch-action:pan-y;will-change:transform;
+  /* Wider than a phone (a tablet, a phone held sideways), a sheet is a 640px column in the
+     middle rather than a strip across the whole screen, and it keeps clear of a side notch.
+     Centred with auto margins, not a transform: the transform is the slide-up animation's. */
+  left:var(--sal);right:var(--sar);max-width:640px;margin-inline:auto;
 }
 /* A sheet with a field (.picker-search) or marked .kb-lift (the connect sheet) stands on the
    keyboard instead of letting the system scroll the pinned page to reach the field: see
@@ -3517,6 +3529,33 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   :root[data-theme="light"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
 }
 
+/* ------------------------------------------------- tablet (700–999px) --- */
+/* An iPad or a large Android tablet held upright, or a narrow browser window: wider than a phone,
+   too narrow for the two-column desktop layout. The page takes a 720px column instead of the
+   phone's 560px, and the tab bar floats as it does on a computer rather than stretching five
+   buttons across the whole screen. The height floor leaves a phone held sideways (700px and
+   more wide, but short) to the landscape block below. */
+@media (min-width:700px) and (max-width:999px) and (min-height:540px){
+  #app{max-width:720px;padding-bottom:calc(120px + var(--sab))}
+  .conn-row{max-width:688px}   /* the width of the column's content */
+  body.totop-on #app{padding-bottom:calc(128px + var(--sab))}
+  body.resting #app,body.totop-on.resting #app{padding-bottom:calc(220px + var(--sab))}
+  body.no-tabbar #app{padding-bottom:calc(40px + var(--sab))}
+  body.no-tabbar.resting #app{padding-bottom:calc(130px + var(--sab))}
+  #tabbar{
+    left:50%;right:auto;bottom:calc(12px + var(--sab));transform:translateX(-50%);width:520px;
+    border:var(--hair) solid var(--sep-op);border-radius:var(--r-xl);
+    padding:7px 10px 9px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5);
+  }
+  #tabbar button.start{margin-top:-26px}
+  #timer{bottom:calc(108px + var(--sab))}
+  body.no-tabbar #timer{bottom:calc(12px + var(--sab));border-radius:var(--r-xl);padding-bottom:10px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5)}
+  #totop,body.resting #totop{inset-inline-end:max(16px,calc(50vw - 360px + var(--pad)));bottom:calc(20px + var(--sab))}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .cols .tiles,.center .tiles{grid-template-columns:1fr 1fr}
+  .exmedia img,.exmedia video{height:340px}
+}
+
 /* --------------------------------------------------- desktop (≥1000px) --- */
 .cols{display:block}
 @media (min-width:1000px){
@@ -3556,6 +3595,31 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   body.no-tabbar #timer{left:50%;right:auto;bottom:16px;border-radius:var(--r-xl);padding-bottom:10px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5)}
   .exmedia img,.exmedia video{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
+}
+
+/* --------------------------------------------- short landscape (phones) --- */
+/* A phone held sideways has a screen 320 to 430px tall. The portrait chrome (the big title, the
+   tab bar with its labels under the icons and the raised start disc) took half of it, and left
+   a strip of the page between them. Here the tab bar is one line, a label beside each icon as
+   iOS does in landscape, the title steps down a size and the page starts closer to the top.
+   Everything that sits on the tab bar (the rest timer, back to top, the page's own foot) moves
+   down with it. */
+@media (orientation:landscape) and (max-height:539px){
+  :root{--fs-large:1.75rem}
+  #app{padding-top:calc(var(--sat) + var(--conn) + 4px);padding-bottom:calc(64px + var(--sab))}
+  body.resting #app{padding-bottom:calc(136px + var(--sab))}
+  body.totop-on #app{padding-bottom:calc(112px + var(--sab))}
+  body.totop-on.resting #app{padding-bottom:calc(184px + var(--sab))}
+  .hdr{margin:4px 0 12px}
+  #tabbar{align-items:center;padding-top:4px;padding-bottom:calc(4px + var(--sab))}
+  #tabbar button{flex-direction:row;justify-content:center;gap:6px;padding-top:0;min-height:40px;font-size:var(--fs-caption)}
+  #tabbar button .icn{font-size:1.3125rem}
+  #tabbar button.start{margin-top:0}
+  #tabbar button.start .cir{width:36px;height:36px;box-shadow:none}
+  #tabbar button.start .cir .icn{font-size:1.25rem}
+  #timer{bottom:calc(60px + var(--sab));padding-block:8px 6px}
+  #totop{bottom:calc(60px + var(--sab))}
+  body.resting #totop{bottom:calc(136px + var(--sab))}
 }
 
 /* ------------------------------------------------------- gym check-in -- */

@@ -301,6 +301,28 @@ levels take longer and spend more of the account, so on a slow model raise
 > setup token — binds to the first profile that spends it and **every other profile is refused**,
 > by design: that is the right behaviour when one person's personal subscription is behind it.
 
+### Training styles: which coach
+
+The first two screens of the intake pick **your coach**: one main style and, if you like, a second
+one the Coach fits in around it. The nine are Strength, Bodybuilding, Powerlifting, Olympic
+weightlifting, Calisthenics, Cardio, HIIT and conditioning, Mobility, and General fitness
+(hybrid). The chat header carries the coach's name, and **Change coach** in the chat menu opens
+the intake at that screen.
+
+The choice is two optional fields of the intake profile, `style` and `style2` (ids in
+`api/coach/core/styles.js`), so it syncs with the rest of the profile. Each style has a brief in
+`api/coach/prompts/styles/<id>.md` (how it plans, how it reads progress, how it talks), and
+`prompts/style-mix.md` says how a main and a second style share the week. `prompt.js`
+(`styleBlock`) puts the chosen briefs between the common text and the job's rules, so every job
+(plan, review, chat, debrief, adapt) speaks as the same coach. The system prompt still changes
+only when the profile does, so a provider's prompt cache keeps working. Some styles also widen
+the library slice the model is offered (`STYLE_FOCUS`: Olympic lifts, calisthenics, cardio,
+plyometrics, mobility and stretching), on top of the focus words from the goal and the notes.
+
+A profile saved before this has no style, and the Coach behaves exactly as it did; the chat
+offers **Pick a coach** once. The phones run the same briefs through `lib/coach-local.js`.
+After editing a brief, run `node scripts/build-coach-assets.mjs` (CI runs it with `--check`).
+
 ### A debrief of one workout
 
 **Review my last workout** (in the chat menu, or the chip above the composer) sends the Coach

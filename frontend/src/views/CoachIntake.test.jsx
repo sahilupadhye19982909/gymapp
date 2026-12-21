@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-// The intake questionnaire: the eight-screen state machine the Coach opens with, and the same
-// eight screens again as the profile editor behind `?edit=1`.
+// The intake questionnaire: the state machine the Coach opens with (consent, the coach, a second
+// style, then the seven questions), and the same screens again as the profile editor behind
+// `?edit=1`.
 //
 // What is worth pinning here is not that the screens render — it is the order they run in, the
 // two answers that gate Continue, what reaches the store when the last button is pressed, and
@@ -102,10 +103,11 @@ const typeIn = (el, value) => act(() => {
 // Walk the flow to a named screen, answering only what Continue is actually waiting for — so
 // a test that already made its own choice keeps it.
 const walkTo = target => {
-  for (let i = 0; i < 12 && eyebrow() !== target; i++) {
+  for (let i = 0; i < 14 && eyebrow() !== target; i++) {
     if (eyebrow() === 'Before we start') { tap('button', 'I understand'); continue }
     if (footBtn().disabled) {
-      if (eyebrow() === 'Your goal') tap('.ob-choice', 'Build muscle')
+      if (eyebrow() === 'Your coach') tap('.ob-choice', 'Bodybuilding coach')
+      else if (eyebrow() === 'Your goal') tap('.ob-choice', 'Build muscle')
       else if (eyebrow() === 'Experience') tap('.ob-choice', 'Training regularly')
     }
     cont()
@@ -153,8 +155,8 @@ describe('CoachIntake — the consent screen', () => {
     expect(mocks.S.coach.consent.version).toBe(CONSENT_VERSION)
     expect(Date.parse(mocks.S.coach.consent.agreedAt)).not.toBeNaN()
     expect(mocks.S.coach.profile).toBe(null)          // nothing else written yet
-    expect(eyebrow()).toBe('Your goal')
-    expect(all('.ob-dot')).toHaveLength(7)
+    expect(eyebrow()).toBe('Your coach')
+    expect(all('.ob-dot')).toHaveLength(9)
   })
 
   it('agreeing is also the yes for the provider it names, so the data-sharing sheet does not ask again', async () => {
@@ -279,13 +281,44 @@ describe('CoachIntake — the consent screen', () => {
   it('is skipped entirely once consent is on file', () => {
     mocks.S.coach = { consent: { agreedAt: '2026-09-01T00:00:00Z', version: CONSENT_VERSION }, profile: null, chat: [] }
     mount()
-    expect(eyebrow()).toBe('Your goal')
+    expect(eyebrow()).toBe('Your coach')
   })
 })
 
-describe('CoachIntake — the two answers that gate the flow', () => {
-  it('will not leave the goal screen until one is picked', () => {
+describe('CoachIntake — the answers that gate the flow', () => {
+  it('will not leave the coach screen until one is picked, and the second style is optional', () => {
     mount(); tap('button', 'I understand')
+    expect(eyebrow()).toBe('Your coach')
+    expect(footBtn().disabled).toBe(true)
+    expect(host.querySelector('.ob-hint').textContent).toBe('Pick one to continue.')
+    expect(host.querySelector('.ob-skip')).toBe(null)
+    expect(all('.ob-choice')).toHaveLength(9)
+    tap('.ob-choice', 'Calisthenics coach')
+    cont()
+    expect(eyebrow()).toBe('A second style')
+    // Optional: Continue and Skip both go on, with "Just one style" picked.
+    expect(footBtn().disabled).toBe(false)
+    expect(host.querySelector('.ob-skip')).toBeTruthy()
+    expect(host.querySelector('.ob-choice.on').textContent).toContain('Just one style')
+    // The main style is not offered again.
+    expect(find('.ob-choice', 'Calisthenics coach')).toBeUndefined()
+    expect(all('.ob-choice')).toHaveLength(9)   // Just one style + the eight others
+    tap('.ob-choice', 'Mobility coach')
+    cont()
+    expect(eyebrow()).toBe('Your goal')
+  })
+
+  it('picking the second style as the main one drops it as the second', () => {
+    mount(); tap('button', 'I understand')
+    tap('.ob-choice', 'Strength coach'); cont()
+    tap('.ob-choice', 'Cardio coach')
+    act(() => host.querySelector('.iconbtn').click())
+    tap('.ob-choice', 'Cardio coach'); cont()
+    expect(host.querySelector('.ob-choice.on').textContent).toContain('Just one style')
+  })
+
+  it('will not leave the goal screen until one is picked', () => {
+    mount(); walkTo('Your goal')
     expect(footBtn().disabled).toBe(true)
     expect(host.querySelector('.ob-hint').textContent).toBe('Pick one to continue.')
     cont()
@@ -329,6 +362,7 @@ describe('CoachIntake — the two answers that gate the flow', () => {
     await setLang('de')
     try {
       mount()
+      act(() => host.querySelector('.ob-choice').click()); cont(); cont()
       expect(choices()).toEqual(goals.map(([title, sub]) => [de[title], de[sub]]))
       act(() => host.querySelector('.ob-choice').click())
       cont()
@@ -365,6 +399,10 @@ describe('CoachIntake — moving around', () => {
     act(() => host.querySelector('.iconbtn').click())
     expect(eyebrow()).toBe('Your goal')
     act(() => host.querySelector('.iconbtn').click())
+    expect(eyebrow()).toBe('A second style')
+    act(() => host.querySelector('.iconbtn').click())
+    expect(eyebrow()).toBe('Your coach')
+    act(() => host.querySelector('.iconbtn').click())
     expect(eyebrow()).toBe('Before we start')
     act(() => host.querySelector('.iconbtn').click())
     expect(mocks.nav).toHaveBeenCalledWith('/plan')
@@ -373,7 +411,7 @@ describe('CoachIntake — moving around', () => {
   it('Back from the first screen of the editor goes to the conversation, not the plan', () => {
     mocks.search = 'edit=1'
     mount()
-    expect(eyebrow()).toBe('Your goal')
+    expect(eyebrow()).toBe('Your coach')
     act(() => host.querySelector('.iconbtn').click())
     expect(mocks.nav).toHaveBeenCalledWith('/coach')
   })
@@ -392,14 +430,14 @@ describe('CoachIntake — moving around', () => {
     expect(footBtn().textContent).toContain('Build my plan')
   })
 
-  it('the dots count the seven questions and follow the one on screen', () => {
-    mount(); walkTo('Your goal')
+  it('the dots count the nine questions and follow the one on screen', () => {
+    mount(); walkTo('Your coach')
     const at = () => all('.ob-dot').findIndex(d => d.classList.contains('on'))
-    expect(all('.ob-dot')).toHaveLength(7)
+    expect(all('.ob-dot')).toHaveLength(9)
     expect(at()).toBe(0)
     walkTo('Schedule')
-    expect(at()).toBe(2)
-    expect(all('.ob-dot').filter(d => d.classList.contains('done'))).toHaveLength(2)
+    expect(at()).toBe(4)
+    expect(all('.ob-dot').filter(d => d.classList.contains('done'))).toHaveLength(4)
   })
 })
 
@@ -510,7 +548,7 @@ describe('CoachIntake — building the plan', () => {
 
     expect(requestPlan).toHaveBeenCalledTimes(1)
     const sent = vi.mocked(requestPlan).mock.calls[0][0]
-    expect(sent).toMatchObject({ goal: 'muscle', experience: 'regular', daysPerWeek: 3, sessionMin: 60 })
+    expect(sent).toMatchObject({ style: 'bodybuilding', style2: null, goal: 'muscle', experience: 'regular', daysPerWeek: 3, sessionMin: 60 })
     expect(mocks.S.coach.profile).toEqual(sent)
     expect(mocks.S.coach.chat).toHaveLength(1)
     expect(mocks.S.coach.chat[0]).toMatchObject({ role: 'user', kind: 'intake' })
@@ -577,14 +615,18 @@ describe('CoachIntake — the editor behind ?edit=1', () => {
     mocks.S.coach = { consent: { agreedAt: '2026-09-01T00:00:00Z', version: CONSENT_VERSION }, profile, chat }
   }
   const PROFILE = {
-    goal: 'strength', experience: 'returning', daysPerWeek: 4, preferredDays: [2, 4],
+    style: 'powerlifting', style2: 'cardio', goal: 'strength', experience: 'returning', daysPerWeek: 4, preferredDays: [2, 4],
     sessionMin: 45, equipment: ['barbell'], limitations: 'bad knee', likes: 'x', dislikes: 'y', notes: 'z'
   }
 
   it('skips consent, prefills every answer, and ends on Save', () => {
     editing(PROFILE)
     mount()
-    expect(eyebrow()).toBe('Your goal')
+    expect(eyebrow()).toBe('Your coach')
+    expect(host.querySelector('.ob-choice.on').textContent).toContain('Powerlifting coach')
+    walkTo('A second style')
+    expect(host.querySelector('.ob-choice.on').textContent).toContain('Cardio coach')
+    walkTo('Your goal')
     expect(host.querySelector('.ob-choice.on').textContent).toContain('Get stronger')
     walkTo('Experience')
     expect(host.querySelector('.ob-choice.on').textContent).toContain('Coming back after a break')
@@ -595,6 +637,26 @@ describe('CoachIntake — the editor behind ?edit=1', () => {
     expect(host.querySelector('.ob-field textarea').value).toBe('bad knee')
     walkTo('Almost there')
     expect(footBtn().textContent).toContain('Save')
+  })
+
+  it('opens on the coach question from the Coach menu, and saves a new coach', () => {
+    editing(PROFILE)
+    mocks.search = 'edit=1&step=style'
+    mount()
+    expect(eyebrow()).toBe('Your coach')
+    tap('.ob-choice', 'Calisthenics coach')
+    walkTo('Almost there'); cont()
+    expect(mocks.S.coach.profile.style).toBe('calisthenics')
+    expect(mocks.S.coach.profile.style2).toBe('cardio')
+    expect(requestPlan).not.toHaveBeenCalled()
+  })
+
+  it('a profile from before the coaches has to pick one before it can save', () => {
+    const { style, style2, ...old } = PROFILE
+    editing(old)
+    mount()
+    expect(eyebrow()).toBe('Your coach')
+    expect(footBtn().disabled).toBe(true)
   })
 
   it('keeps the saved weekdays when the count changes', () => {
@@ -608,7 +670,7 @@ describe('CoachIntake — the editor behind ?edit=1', () => {
     editing(PROFILE, [])
     mocks.S.coach.consent = null
     mount()
-    expect(eyebrow()).toBe('Your goal')
+    expect(eyebrow()).toBe('Your coach')
   })
 
   it('saves without asking for a plan, and never opens a second conversation', () => {

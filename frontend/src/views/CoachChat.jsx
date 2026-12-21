@@ -46,6 +46,7 @@ import { activeProfile } from '../lib/equipment.js'
 import { NotHereButton } from '../components/MachinePicker.jsx'
 import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
+import { coachLabel, coachName, coachIcon } from '../lib/coach-styles.js'
 import LineChart from '../components/LineChart.jsx'
 import { Button, Check, Switch, Section, Row, SelectRow } from '../components/ui.jsx'
 import '../coach.css'
@@ -224,6 +225,7 @@ export default function CoachChat() {
       {community && <Row icon="person" iconTint="var(--teal)" title={t('Compare with others here')} subtitle={t('Anonymous medians from this instance')} accessory="chevron" onClick={() => { close(); showCohort() }} />}
       <Row icon="history" iconTint="var(--blue)" title={t('Everything the Coach proposed')} subtitle={t('Plans, suggestions and debriefs, kept')} accessory="chevron" onClick={() => { close(); showHistory() }} />
       {idle && <Row icon="clipboard" iconTint="var(--indigo)" title={t('Start a new plan')} subtitle={t('A fresh plan from your answers; your workouts stay')} accessory="chevron" onClick={() => { close(); askNewPlan() }} />}
+      <Row icon={coachIcon(coach.profile?.style)} iconTint="var(--acc)" title={t('Change coach')} subtitle={coachLabel(coach.profile) || t('Strength, bodybuilding, calisthenics, cardio and more')} accessory="chevron" onClick={() => closeThenNav(close, '/coach/intake?edit=1&step=style')} />
       <Row icon="pencil" iconTint="var(--indigo)" title={t('Edit my answers')} subtitle={t('Goal, days, equipment, limits')} accessory="chevron" onClick={() => closeThenNav(close, '/coach/intake?edit=1')} />
       <Row icon="clock" iconTint="var(--purple)" title={t('Automatic reviews')} subtitle={cadenceLabel(coach)} accessory="chevron" onClick={() => { close(); cadenceSheet(openSheet, update) }} />
       <Row icon="list" iconTint="var(--teal)" title={t('What the Coach sees')} subtitle={t('Choose what it may read, and whether it may search the web')} accessory="chevron" onClick={() => { close(); openSheet(() => <div className="chat-menu"><CoachSeesSection /></div>) }} />
@@ -252,9 +254,9 @@ export default function CoachChat() {
   return <div className="narrow chat">
     <div className="chat-hdr">
       <button className="iconbtn" data-back="/plan" onClick={() => nav('/plan')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div className="chat-av"><Icon name="sparkles" /></div>
+      <div className="chat-av"><Icon name={coachIcon(coach.profile?.style)} /></div>
       <div className="grow">
-        <h1>{t('Coach')}</h1>
+        <h1>{coachName(coach.profile?.style) || t('Coach')}</h1>
         <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>
       </div>
       <button className="iconbtn" onClick={menu} aria-label={t('More')}><Icon name="more" /></button>
@@ -262,6 +264,11 @@ export default function CoachChat() {
 
     <div className="msgs">
       <Bubble role="coach">{t('Hi, I’m your Coach. I build your plan from your answers and adjust it from what you actually log. Nothing changes until you say so.')}</Bubble>
+      {/* Answers from before the coaches existed: one line saying they can pick one now. */}
+      {!!coach.profile && !coach.profile.style && <Bubble role="coach">
+        <div data-pick-coach>{t('You can now pick a coach for how you train: strength, bodybuilding, powerlifting, calisthenics, cardio and more.')}</div>
+        <Button size="sm" variant="ghost" icon="sparkles" style={{ marginTop: 6 }} onClick={() => nav('/coach/intake?edit=1&step=style')}>{t('Pick a coach')}</Button>
+      </Bubble>}
 
       {(coach.chat || []).map(m => <Message key={m.id} m={m} S={S} profile={coach.profile} openSheet={openSheet} />)}
 

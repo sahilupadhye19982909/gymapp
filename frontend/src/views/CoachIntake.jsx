@@ -15,6 +15,7 @@ import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { DAYN, DAYS, capFirst } from '../lib/format.ts'
 import { EXDB } from '../lib/exercises.ts'
+import { STYLES } from '../lib/coach-styles.js'
 import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, CATEGORY_TEXT, appendChat, defaultTrainingDays } from '../lib/coach.js'
 import { requestPlan, disclosure, JOB_ERRORS, isDeclined, coachVia } from '../lib/coach-api.js'
 import { consentTarget, allowAi } from '../lib/coach-consent.js'
@@ -72,11 +73,12 @@ export default function CoachIntake() {
   // changed and CONSENT_VERSION moved) reads the new terms and goes back to the Coach. Without
   // this the redirect from the chat replayed all seven questions and ended in a new plan request.
   const [reconsentOnly] = useState(() => !editing && !hasConsent(S) && !!S.coach?.profile)
-  const STEPS = reconsentOnly ? ['consent'] : [...(needConsent ? ['consent'] : []), 'goal', 'experience', 'days', 'length', 'equipment', 'limits', 'extras']
-  const [step, setStep] = useState(0)
+  const STEPS = reconsentOnly ? ['consent'] : [...(needConsent ? ['consent'] : []), 'style', 'style2', 'goal', 'experience', 'days', 'length', 'equipment', 'limits', 'extras']
+  // `?step=style` opens the editor on that question (the Coach menu's Change coach).
+  const [step, setStep] = useState(() => Math.max(0, STEPS.indexOf(params.get('step'))))
   const [busy, setBusy] = useState(false)
   const [p, setP] = useState(() => ({
-    goal: null, experience: null, daysPerWeek: 3, preferredDays: defaultTrainingDays(3),
+    style: null, style2: null, goal: null, experience: null, daysPerWeek: 3, preferredDays: defaultTrainingDays(3),
     // A home gym already set up under Settings → Equipment is the best first guess here.
     sessionMin: 60, equipment: (activeProfile(S)?.equipment || []).filter(e => EQUIPMENT.includes(e)), limitations: '', likes: '', dislikes: '', notes: '',
     ...(S.coach?.profile || {})
@@ -89,8 +91,8 @@ export default function CoachIntake() {
 
   const key = STEPS[step]
   const last = step === STEPS.length - 1
-  const canNext = key === 'goal' ? !!p.goal : key === 'experience' ? !!p.experience : key === 'length' ? p.sessionMin >= 10 : true
-  const optional = ['equipment', 'limits', 'extras'].includes(key)
+  const canNext = key === 'style' ? !!p.style : key === 'goal' ? !!p.goal : key === 'experience' ? !!p.experience : key === 'length' ? p.sessionMin >= 10 : true
+  const optional = ['style2', 'equipment', 'limits', 'extras'].includes(key)
 
   const next = () => (last ? finish() : setStep(step + 1))
   const back = () => (step ? setStep(step - 1) : nav(editing ? '/coach' : '/plan'))
@@ -162,6 +164,27 @@ export default function CoachIntake() {
 
     <div className="ob-body">
       {key === 'consent' && <Consent onAgree={agree} onDecline={() => nav('/plan')} />}
+
+      {/* The coach first: it decides how the rest is planned (api/coach/prompts/styles). A second
+          style is optional and never the main one again; changing the main drops a clash. */}
+      {key === 'style' && <>
+        <div className="ob-eyebrow">{t('Your coach')}</div>
+        <h1 className="ob-h">{t('How do you like to train?')}</h1>
+        <p className="ob-p">{t('Each coach plans, reviews and talks in its own way. You can change it any time.')}</p>
+        <div className="ob-choices" data-coach-styles>
+          {STYLES.map(([v, text, icon]) => { const [title, sub] = text(); return <Choice key={v} on={p.style === v} icon={icon} title={title} sub={sub} onClick={() => set({ style: v, style2: p.style2 === v ? null : p.style2 })} /> })}
+        </div>
+      </>}
+
+      {key === 'style2' && <>
+        <div className="ob-eyebrow">{t('A second style')}</div>
+        <h1 className="ob-h">{t('Anything else you train?')}</h1>
+        <p className="ob-p">{t('Optional. The Coach fits it in around your main style.')}</p>
+        <div className="ob-choices" data-coach-styles2>
+          <Choice on={!p.style2} icon="checkCircle" title={t('Just one style')} sub={t('Stick to the main coach.')} onClick={() => set({ style2: null })} />
+          {STYLES.filter(([v]) => v !== p.style).map(([v, text, icon]) => { const [title, sub] = text(); return <Choice key={v} on={p.style2 === v} icon={icon} title={title} sub={sub} onClick={() => set({ style2: v })} /> })}
+        </div>
+      </>}
 
       {key === 'goal' && <>
         <div className="ob-eyebrow">{t('Your goal')}</div>
@@ -252,7 +275,7 @@ export default function CoachIntake() {
         {last ? (editing ? t('Save') : t('Build my plan')) : t('Continue')}
       </Button>
     </div>}
-    {(key === 'goal' || key === 'experience') && !canNext && <div className="ob-hint">{t('Pick one to continue.')}</div>}
+    {(key === 'style' || key === 'goal' || key === 'experience') && !canNext && <div className="ob-hint">{t('Pick one to continue.')}</div>}
   </div>
 }
 

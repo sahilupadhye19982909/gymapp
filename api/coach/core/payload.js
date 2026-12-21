@@ -11,6 +11,7 @@
  * and appearance settings, and every other profile's everything.
  */
 import { glyphStr } from './glyphs.js';
+import { stylesOf, STYLE_FOCUS } from './styles.js';
 import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines } from './library.js';
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
@@ -121,10 +122,17 @@ function activeEquipment(S) {
   const prof = list(S.equipProfiles).find(x => x && x.id === S.activeEquipId);
   return list(prof?.equipment);
 }
+function styleFields(profile) {
+  const { style, style2 } = stylesOf(profile);
+  return style ? (style2 ? { style, style2 } : { style }) : {};
+}
 function cleanProfile(profile) {
   const days = Array.isArray(profile.preferredDays) ? profile.preferredDays : [];
   const equipment = Array.isArray(profile.equipment) ? profile.equipment : [];
   return {
+    // The coach they picked and an optional second style (core/styles.js), only when there is
+    // one: a profile from before the styles sends exactly what it sent before.
+    ...styleFields(profile),
     goal: word(profile.goal, PROFILE_WORD_MAX),
     experience: word(profile.experience, PROFILE_WORD_MAX),
     daysPerWeek: count(profile.daysPerWeek, 1, 7),
@@ -458,7 +466,9 @@ function aggregates(S, workouts, custom = customOf(S)) {
  *  be able to refer to, so they ride in the library slice whatever the cap or the filter. */
 // What a person said they want more of: the note or refine text and the profile's free fields.
 export const REVIEW_FRESH = 24;
-const focusTexts = (profile, said) => [said, profile?.goal, profile?.likes, profile?.notes].filter(x => typeof x === 'string' && x);
+// The coach's style adds the catalogue types it trains with (core/styles.js STYLE_FOCUS), so a
+// calisthenics coach sees the bodyweight ladders and a mobility coach the stretches.
+const focusTexts = (profile, said) => [said, profile?.goal, profile?.likes, profile?.notes, STYLE_FOCUS[profile?.style], STYLE_FOCUS[profile?.style2]].filter(x => typeof x === 'string' && x);
 
 function trainedIds(S, workouts) {
   const ids = new Set();

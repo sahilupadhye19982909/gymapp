@@ -28,7 +28,9 @@ import { liveModel, readSpeed } from '../../lib/pose/device-speed.ts'
 import { drawSkeleton } from '../../lib/pose/draw.ts'
 import { LiveCoach, repWords, LIVE_MAX_SEC, AUTO_END_WARN, Preroll, TrackingWatch } from '../../lib/form/live-coach.ts'
 import { framingOf, FramingWatch, inView } from '../../lib/form/framing.ts'
-import { readLivePrefs, writeLivePrefs } from '../../lib/form/live-prefs.ts'
+import { readLivePrefs, writeLivePrefs, liveStyle } from '../../lib/form/live-prefs.ts'
+import { setStyleFault } from '../../lib/form/style.ts'
+import { STYLES, coachName, coachIcon } from '../../lib/coach-styles.js'
 import { patternOf } from '../../lib/form/patterns/index.ts'
 import { guideOf, positionIssue, frameCtx, RepGuide, scoreWords, VoiceLane, IssueVoice } from '../../lib/form/guide.ts'
 import { Button, Segmented, Switch } from '../ui.jsx'
@@ -88,12 +90,15 @@ export default function LiveCheck({ pattern, heightCm, limits, base, onDone, onC
   const wantFront = p.view.best === 'front'
   const canSpeak = speechSupported()
   const voice = canSpeak && prefs.voice
+  // The coach watching: picked here, or the one picked for the AI Coach (lib/form/style.ts).
+  const style = liveStyle(prefs, S.coach?.profile?.style)
   const setPref = (k, v) => setPrefs(o => { const n = { ...o, [k]: v }; writeLivePrefs(n); return n })
 
   // What the frame callback reads without re-subscribing: the phase, the coach and the rest.
   const live = useRef({ phase: 'starting', coach: null, rep: null, watch: new FramingWatch(1), inSet: new FramingWatch(1), health: new TrackingWatch(), preroll: new Preroll(), issues: new IssueVoice(), lane: null, liveT0: 0, lastT: 0, frame, track: null, outSaid: false, setupSaid: false, endsIn: null, move: 'rest', warnAt: 0 })
   live.current.voice = voice
   live.current.prefs = prefs
+  live.current.style = style
   // The tracker calls the frame handler of the first render: anything it needs from later ones is read here.
   live.current.onDone = onDone
   const opts = voiceOpts(S)
@@ -249,7 +254,7 @@ export default function LiveCheck({ pattern, heightCm, limits, base, onDone, onC
       n--
       if (n > 0) { setCount(n); say(String(n), false); live.current.timer = setTimeout(step, 1000); return }
       const L = live.current
-      L.coach = new LiveCoach({ pattern, width: videoRef.current.videoWidth, height: videoRef.current.videoHeight, model: L.tracker?.model || 'lite', heightCm, limits })
+      L.coach = new LiveCoach({ pattern, width: videoRef.current.videoWidth, height: videoRef.current.videoHeight, model: L.tracker?.model || 'lite', heightCm, limits, style: L.style })
       // The last second of the countdown joins the set: a rep begun on "1" is counted whole.
       const pre = L.preroll.take()
       L.liveT0 = pre.length ? pre[0].t : L.lastT
@@ -271,7 +276,7 @@ export default function LiveCheck({ pattern, heightCm, limits, base, onDone, onC
     // How to finish the set, then (once it is checked) its score and the main thing to work on.
     say(t(guide.exit), !auto)
     const result = L.coach.finish(Date.now())
-    say(result.ok ? scoreWords(result.record, t) : t('This set could not be scored.'))
+    say(result.ok ? scoreWords(result.record, t, setStyleFault(L.style, result.record, result.detail)) : t('This set could not be scored.'))
     const how = { delegate: L.tracker?.delegate, model: L.tracker?.model }
     await L.tracker?.stop()
     L.onDone(result, how)
@@ -351,6 +356,16 @@ export default function LiveCheck({ pattern, heightCm, limits, base, onDone, onC
             count: t('Only counts your reps.')
           }[prefs.detail]}</div>
         </div>}
+        <div className="fc-live-opt" data-live-style={style || 'none'}>
+          <label className="muted small" htmlFor="fc-live-style">{t('Coach')}</label>
+          <div className="fc-live-coach">
+            <Icon name={style ? coachIcon(style) : 'figureStrength'} />
+            <select id="fc-live-style" className="input" value={style || 'none'} onChange={e => setPref('style', e.target.value)}>
+              <option value="none">{t('Form only')}</option>
+              {STYLES.map(([id]) => <option key={id} value={id}>{coachName(id)}</option>)}
+            </select>
+          </div>
+        </div>
         <div className="fc-live-opt fc-live-row">
           <span id="fc-live-hands">
             <span>{t('End the set on its own')}</span>

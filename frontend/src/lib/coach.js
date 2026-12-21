@@ -22,6 +22,7 @@ import { POLICIES, POLICY_NAME, POLICY_DESC } from './progression.ts'
 import { newProgramme, programmeById, saveProgramme, normalizeProgramme } from './programmes.js'
 import { ownRowsOf, cleanOwnRow, ownRowsLine } from './warmup-ramp.js'
 import { fmtSpeed, speedUnitOf } from './speed.js'
+import { coachLabel } from './coach-styles.js'
 import { t, tn, exerciseNameFor } from './i18n.js'
 import { snapshotKey } from './sync-merge.ts'
 import { scheduleModeOf, startNewPass } from './rotation.js'
@@ -434,6 +435,8 @@ export function profileLines(p) {
   const goal = { strength: 'Get stronger', muscle: 'Build muscle', general: 'General fitness', fatloss: 'Lose fat', endurance: 'Endurance' }[p.goal]
   const exp = { new: 'New to lifting', returning: 'Coming back after a break', regular: 'Training regularly' }[p.experience]
   const lines = []
+  const coach = coachLabel(p)
+  if (coach) lines.push(coach)
   if (goal) lines.push(t(goal))
   if (exp) lines.push(t(exp))
   if (p.daysPerWeek) lines.push(tn('1 day a week', '{0} days a week', p.daysPerWeek))

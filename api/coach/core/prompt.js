@@ -1,7 +1,8 @@
 /* Prompt assembly. The editable source is api/coach/prompts/*.md; `prompts.js` next to this
  * file is generated from it (scripts/build-coach-assets.mjs) so the same text is importable by
  * the server under bare node and by the phone under Vite, with neither reading a file. */
-import { PROMPTS } from './prompts.js';
+import { PROMPTS, STYLE_PROMPTS } from './prompts.js';
+import { stylesOf } from './styles.js';
 
 export const taskOf = (kind, payload) =>
   kind === 'review' ? 'review' : kind === 'debrief' ? 'debrief' : kind === 'ask' ? 'ask' : kind === 'adapt' ? 'adapt' : kind === 'formcheck' ? 'formcheck' : payload && payload.refine ? 'refine' : 'create';
@@ -13,6 +14,10 @@ export const taskOf = (kind, payload) =>
  * local llama.cpp/Ollama server reuse its KV prefix cache across jobs: only the payload is
  * re-processed, which on a CPU box is most of the wall time. Cloud providers get the same
  * split as system/user messages (and Anthropic caches the system block explicitly).
+ *
+ * The coach a person picked (core/styles.js) is the one thing in `system` that is theirs: it
+ * changes when they pick another coach, never from one job or day to the next, so the cache
+ * still holds across every job of theirs. It goes between the common rules and the task's own.
  */
 export function buildPromptParts(kind, payload, repair) {
   const task = taskOf(kind, payload);
@@ -22,7 +27,8 @@ export function buildPromptParts(kind, payload, repair) {
   // plan format to follow at all, and a request like "swap the leverage machine" came back as
   // a review-style change list the plan validator can only reject (#471).
   const rules = task === 'refine' ? PROMPTS.create + '\n\n---\n\n' + PROMPTS.refine : PROMPTS[task];
-  const system = PROMPTS.common + '\n\n---\n\n' + rules;
+  const coach = styleBlock(payload);
+  const system = PROMPTS.common + '\n\n---\n\n' + (coach ? coach + '\n\n---\n\n' : '') + rules;
   // Compact JSON, not pretty-printed: the indentation was ~30% of the payload's tokens and
   // a model reads either just as well.
   let user = '## Payload\n\n```json\n' + JSON.stringify(payload) + '\n```\n';
@@ -38,4 +44,14 @@ export function buildPromptParts(kind, payload, repair) {
 export function buildPrompt(kind, payload, repair) {
   const p = buildPromptParts(kind, payload, repair);
   return p.system + '\n\n---\n\n' + p.user;
+}
+
+/** The coach's brief for the style a person picked, and their second style's after it; '' when
+ *  they picked none (a profile from before the styles, which keeps the Coach as it was). */
+export function styleBlock(payload) {
+  const { style, style2 } = stylesOf(payload?.coachProfile);
+  if (!style) return '';
+  let out = PROMPTS['style-mix'] + '\n\n' + STYLE_PROMPTS[style].replace(/^## /, '### Main style: ');
+  if (style2) out += '\n\n' + STYLE_PROMPTS[style2].replace(/^## /, '### Second style: ');
+  return out;
 }

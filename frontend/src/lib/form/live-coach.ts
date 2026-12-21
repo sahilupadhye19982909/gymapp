@@ -18,6 +18,7 @@ import { UNIVERSAL_TEXT } from './universal-text.ts'
 import { PENALTY } from './aggregate.ts'
 import { patternOf } from './patterns/index.ts'
 import { LM } from '../pose/skeleton.ts'
+import { styleFault, type StyleId } from './style.ts'
 
 export interface LiveRep {
   /** 1-based. */
@@ -40,6 +41,8 @@ export interface LiveCoachOpts {
   settle?: number
   /** Seconds without a rep or a movement, after the first rep, before the set ends on its own. */
   autoEnd?: number
+  /** The training style whose coach is watching (style.ts): what it adds to a rep with no fault. */
+  style?: StyleId | null
 }
 
 /** Longest live set, seconds (the same cap as a filmed clip). */
@@ -113,7 +116,7 @@ export function repDone(rep: FormCheckRecord['reps'][number], firstPhase: 'ecc' 
 
 export class LiveCoach {
   readonly frames: ClipFrame[] = []
-  private o: Required<Omit<LiveCoachOpts, 'heightCm' | 'limits'>> & Pick<LiveCoachOpts, 'heightCm' | 'limits'>
+  private o: Required<Omit<LiveCoachOpts, 'heightCm' | 'limits' | 'style'>> & Pick<LiveCoachOpts, 'heightCm' | 'limits' | 'style'>
   private lastRun = -Infinity
   private told = 0
   /** End of the last announced rep, and of the last rep the analysis has found, seconds. */
@@ -195,7 +198,7 @@ export class LiveCoach {
     for (let i = this.told; i < reps.length; i++) {
       const rep = reps[i] as FormCheckRecord['reps'][number]
       if (!force && now - rep.t[2] < this.o.settle) break
-      out.push({ n: i + 1, score: rep.score, fault: repFault(r.record, i) })
+      out.push({ n: i + 1, score: rep.score, fault: repFault(r.record, i) ?? styleFault(this.o.style, r.record, r.detail, i) })
       this.told = i + 1
       this.toldEnd = repDone(rep, first)
     }

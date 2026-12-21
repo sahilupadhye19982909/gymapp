@@ -291,11 +291,12 @@ export function setFault(rec: FormCheckRecord): NonNullable<LiveRep['fault']> | 
   return null
 }
 
-/** What to say once the set is checked: the score, and the main thing to work on. */
+/** What to say once the set is checked: the score, and the main thing to work on. `style` is the
+ *  style coach's own point (style.ts setStyleFault), said when the form gave nothing to fix. */
 const SCORE = t('Your score: {0} out of 100.'), MAIN = t('Main thing to work on:'), CLEAN = t('Clean set. Well done.')
-export function scoreWords(rec: FormCheckRecord, tr: (s: string, ...a: Array<string | number>) => string): string {
+export function scoreWords(rec: FormCheckRecord, tr: (s: string, ...a: Array<string | number>) => string, style: NonNullable<LiveRep['fault']> | null = null): string {
   const head = tr(SCORE, rec.score)
-  const f = setFault(rec)
+  const f = setFault(rec) ?? style
   return f ? head + ' ' + tr(MAIN) + ' ' + tr(f.cue) : head + ' ' + tr(CLEAN)
 }
 

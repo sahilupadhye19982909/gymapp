@@ -288,3 +288,48 @@ describe('Live coach', () => {
     expect(set).toContain('3')
   })
 })
+
+// Whose coach watches (lib/form/style.ts): the one picked for the AI Coach, unless another is
+// picked here, kept on the device with the voice choices.
+describe('Live coach per training style', () => {
+  const pickStyle = (host, v) => act(() => {
+    const sel = host.querySelector('#fc-live-style')
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(sel, v)
+    sel.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+
+  it('follows the coach picked for the AI Coach, and says nothing extra without one', async () => {
+    let host = await openLive()
+    expect(host.querySelector('[data-live-style]').getAttribute('data-live-style')).toBe('none')
+    expect(host.querySelector('#fc-live-style').value).toBe('none')
+    act(() => { mounted.splice(0).forEach(r => r.unmount()) })
+    useStore.setState({ S: { ...S(), coach: { profile: { style: 'calisthenics' } } } })
+    host = await openLive()
+    expect(host.querySelector('[data-live-style]').getAttribute('data-live-style')).toBe('calisthenics')
+    expect(host.querySelector('#fc-live-style').selectedOptions[0].textContent).toBe('Calisthenics coach')
+  })
+
+  it('a coach picked here is kept on this device, and Form only turns the style off', async () => {
+    useStore.setState({ S: { ...S(), coach: { profile: { style: 'strength' } } } })
+    const host = await openLive()
+    pickStyle(host, 'mobility')
+    expect(host.querySelector('[data-live-style]').getAttribute('data-live-style')).toBe('mobility')
+    expect(JSON.parse(localStorage.getItem('og_live_coach')).style).toBe('mobility')
+    pickStyle(host, 'none')
+    expect(host.querySelector('[data-live-style]').getAttribute('data-live-style')).toBe('none')
+  })
+
+  it('the bodybuilding coach tells a fast, clean set to slow down, rep by rep and at the end', async () => {
+    localStorage.setItem('og_live_coach', JSON.stringify({ style: 'bodybuilding', detail: 'fixes' }))
+    const host = await openLive()
+    startSet(host)
+    h.said.length = 0
+    play(clip.frames, 2)
+    const cue = 'Slow down on the way down: take about two seconds.'
+    expect(h.said.some(s => s.endsWith(cue))).toBe(true)
+    h.said.length = 0
+    act(() => { button(host, 'Finish set').click() })
+    await settle()
+    expect(h.said.at(-1)).toMatch(/Main thing to work on: Slow down on the way down/)
+  })
+})

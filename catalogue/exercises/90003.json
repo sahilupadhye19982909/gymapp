@@ -1,0 +1,26 @@
+{
+  "id": "90003",
+  "name": "strongman sandbag throw for height",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings",
+    "lower back",
+    "upper back",
+    "front delts",
+    "trapezius"
+  ],
+  "category": "plyometrics",
+  "media": false,
+  "description": "Swinging a lighter sandbag between the legs and throwing it backwards over a high bar. Builds explosive hip power.",
+  "instructions": [
+    "Clear the area behind you and stand with your back to the bar, one step in front of it.",
+    "Grip the bag with both hands and stand with your feet wider than your shoulders.",
+    "Hinge at the hips and swing the bag back between your legs with a flat back.",
+    "Snap your hips forward and swing the bag up with long arms.",
+    "Let go as the bag passes your head so it flies up and back over the bar.",
+    "Step forward out of the way as you let go, and only pick up the bag once it has landed."
+  ],
+  "textSource": "opengym"
+}

@@ -73,7 +73,7 @@ function BuiltinMedia({ ex, id, compact, minimizable, sayAs }) {
   const sourcesKey = anim.sources.join('|')
   const [tried, setTried] = useState({ key: sourcesKey, i: 0 })
   const at = tried.key === sourcesKey ? tried.i : 0
-  const gif = anim.sources[Math.min(at, Math.max(0, anim.sources.length - 1))] || gifSrc(ex, body)
+  const gif = anim.sources[Math.min(at, Math.max(0, anim.sources.length - 1))] || (ex.gif ? gifSrc(ex, body) : null)
   const clip = ex.gif && isVideoSrc(gif) ? gif : null
   const clipSrc = useClipInMemory(clip)
   const mini = minimizable && gifSize === 'mini'

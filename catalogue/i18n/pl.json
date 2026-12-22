@@ -26632,5 +26632,41 @@
       "Zatrzymaj się na chwilę w górnej pozycji, a następnie powoli opuść lewą piętę z powrotem do pozycji wyjściowej.",
       "Powtórz zalecaną liczbę razy, a następnie zmień nogę na prawą."
     ]
+  },
+  "90001": {
+    "name": "strongman przerzut worka z piaskiem nad poprzeczką"
+  },
+  "90002": {
+    "name": "strongman załadunek worka z piaskiem na platformę"
+  },
+  "90003": {
+    "name": "strongman rzut workiem z piaskiem na wysokość"
+  },
+  "90004": {
+    "name": "strongman przenoszenie i załadunek worka z piaskiem"
+  },
+  "90005": {
+    "name": "strongman podnoszenie worka z piaskiem na uda"
+  },
+  "90006": {
+    "name": "strongman zarzut worka z piaskiem"
+  },
+  "90007": {
+    "name": "strongman zarzut i wyciskanie worka z piaskiem"
+  },
+  "90008": {
+    "name": "strongman wyciskopodrzut z workiem z piaskiem"
+  },
+  "90009": {
+    "name": "strongman trzymanie worka z piaskiem w objęciu"
+  },
+  "90010": {
+    "name": "strongman przysiad z workiem z piaskiem na jednym barku"
+  },
+  "90011": {
+    "name": "strongman przenoszenie worka z piaskiem na jednym barku"
+  },
+  "90012": {
+    "name": "strongman ciągnięcie worka z piaskiem tyłem"
   }
 }

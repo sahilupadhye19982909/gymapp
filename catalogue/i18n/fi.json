@@ -64409,5 +64409,41 @@
       "Pysäytä liike hetkeksi ylhäällä ja laske vasen kantapää hitaasti takaisin aloitusasentoon.",
       "Tee haluamasi määrä toistoja ja vaihda sitten oikeaan jalkaan."
     ]
+  },
+  "90001": {
+    "name": "Hiekkasäkki tangon yli (voimamies)"
+  },
+  "90002": {
+    "name": "Hiekkasäkin nosto korokkeelle (voimamies)"
+  },
+  "90003": {
+    "name": "Hiekkasäkin korkeusheitto (voimamies)"
+  },
+  "90004": {
+    "name": "Hiekkasäkin kanto ja lastaus (voimamies)"
+  },
+  "90005": {
+    "name": "Hiekkasäkin nosto syliin (voimamies)"
+  },
+  "90006": {
+    "name": "Rinnalleveto hiekkasäkillä (voimamies)"
+  },
+  "90007": {
+    "name": "Rinnalleveto ja punnerrus hiekkasäkillä (voimamies)"
+  },
+  "90008": {
+    "name": "Vauhtipunnerrus hiekkasäkillä (voimamies)"
+  },
+  "90009": {
+    "name": "Hiekkasäkin pito karhunhalauksessa (voimamies)"
+  },
+  "90010": {
+    "name": "Kyykky hiekkasäkki yhdellä olalla (voimamies)"
+  },
+  "90011": {
+    "name": "Hiekkasäkin kanto yhdellä olalla (voimamies)"
+  },
+  "90012": {
+    "name": "Hiekkasäkin veto takaperin (voimamies)"
   }
 }

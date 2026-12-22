@@ -1,0 +1,26 @@
+{
+  "id": "90001",
+  "name": "strongman sandbag over bar",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings",
+    "quadriceps",
+    "upper back",
+    "lower back",
+    "core"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "A contest event: lifting a heavy sandbag from the floor and pushing it over a bar at about chest height. Builds hip drive and full body strength.",
+  "instructions": [
+    "Set a bar or yoke crossbar at about chest height and stand close to it, facing it, with the bag at your feet.",
+    "Straddle the bag, wrap your arms around it and lift it to your lap.",
+    "Sit back, hug the bag high on your chest and take a breath.",
+    "Drive your hips forward and stand up tall, rolling the bag up your chest.",
+    "Push the bag over the bar and let it drop on the other side.",
+    "Walk around, or have it rolled back to you, and reset for the next rep."
+  ],
+  "textSource": "opengym"
+}

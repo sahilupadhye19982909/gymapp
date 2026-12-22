@@ -1,0 +1,26 @@
+{
+  "id": "90008",
+  "name": "strongman sandbag push press",
+  "bodyPart": "shoulders",
+  "equipment": "sandbag",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "triceps",
+    "quadriceps",
+    "glutes",
+    "core",
+    "upper chest"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "Pressing a sandbag overhead with a push from the legs. Lets the shoulders and triceps handle more weight than a strict press.",
+  "instructions": [
+    "Hold the bag on your upper chest with your hands under it.",
+    "Stand with your feet hip width apart and brace your core.",
+    "Dip a few centimeters by bending your knees, keeping your chest upright.",
+    "Drive up hard with your legs and press the bag overhead.",
+    "Lock your arms out with the bag over the middle of your feet.",
+    "Lower it back to your chest with soft knees."
+  ],
+  "textSource": "opengym"
+}

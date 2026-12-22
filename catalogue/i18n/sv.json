@@ -16894,5 +16894,41 @@
   },
   "9999": {
     "name": "planka med knätouch"
+  },
+  "90001": {
+    "name": "strongman sandsäck över stång"
+  },
+  "90002": {
+    "name": "strongman sandsäck upp på plattform"
+  },
+  "90003": {
+    "name": "strongman sandsäckskast på höjd"
+  },
+  "90004": {
+    "name": "strongman sandsäck bär och lasta"
+  },
+  "90005": {
+    "name": "strongman sandsäck upp i knät"
+  },
+  "90006": {
+    "name": "strongman frivändning med sandsäck"
+  },
+  "90007": {
+    "name": "strongman frivändning och press med sandsäck"
+  },
+  "90008": {
+    "name": "strongman push press med sandsäck"
+  },
+  "90009": {
+    "name": "strongman björnkramshållning med sandsäck"
+  },
+  "90010": {
+    "name": "strongman knäböj med sandsäck på en axel"
+  },
+  "90011": {
+    "name": "strongman sandsäcksbärning på en axel"
+  },
+  "90012": {
+    "name": "strongman sandsäcksdrag baklänges"
   }
 }

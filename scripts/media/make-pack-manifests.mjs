@@ -35,6 +35,7 @@ import { PACK_QUALITIES, FIGURES, packId, packDrawingId } from '../../frontend/s
 export function drawingsFor(catalogue, figure) {
   const ids = new Set()
   for (const ex of catalogue) {
+    if (!ex.gif) continue // no licensed drawing (catalogue "media": false): nothing to pack
     const id = packDrawingId(ex, figure)
     if (id) ids.add(id)
   }

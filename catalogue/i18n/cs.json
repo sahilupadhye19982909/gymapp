@@ -58238,5 +58238,41 @@
       "Nahoře se na chvíli zastav a pak levou patu pomalu spusť zpět do výchozí polohy.",
       "Proveď požadovaný počet opakování a pak přejdi na pravou nohu."
     ]
+  },
+  "90001": {
+    "name": "Sandbag přes hrazdu (strongman)"
+  },
+  "90002": {
+    "name": "Nakládání sandbagu na plošinu (strongman)"
+  },
+  "90003": {
+    "name": "Hod sandbagem do výšky (strongman)"
+  },
+  "90004": {
+    "name": "Nošení a nakládání sandbagu (strongman)"
+  },
+  "90005": {
+    "name": "Zvedání sandbagu do klína (strongman)"
+  },
+  "90006": {
+    "name": "Přemístění sandbagu (strongman)"
+  },
+  "90007": {
+    "name": "Přemístění a tlak se sandbagem (strongman)"
+  },
+  "90008": {
+    "name": "Push press se sandbagem (strongman)"
+  },
+  "90009": {
+    "name": "Výdrž se sandbagem v objetí (strongman)"
+  },
+  "90010": {
+    "name": "Dřep se sandbagem na jednom rameni (strongman)"
+  },
+  "90011": {
+    "name": "Nošení sandbagu na jednom rameni (strongman)"
+  },
+  "90012": {
+    "name": "Tažení sandbagu pozadu (strongman)"
   }
 }

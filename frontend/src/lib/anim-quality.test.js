@@ -57,7 +57,7 @@ describe('packDrawingId', () => {
   })
   it('agrees with lib/exercises.js gifSrc for every catalogue exercise', async () => {
     const { gifSrc } = await import('./exercises.ts')
-    for (const ex of EXDB) {
+    for (const ex of EXDB.filter(e => e.gif)) {
       for (const fig of ['male', 'female']) {
         expect(gifSrc(ex, fig).split('/').pop().replace(/\.(mp4|webp)$/, ''), ex.id + ' ' + fig).toBe(packDrawingId(ex, fig))
       }

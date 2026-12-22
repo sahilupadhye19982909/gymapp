@@ -96,7 +96,7 @@ machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).
   - `coach-adapt.js`: applies the Coach's changes to the workout in progress (the `adapt` job).
   - `workout-model.js`, `supersetFlow.js`: the in-session workout state machine.
   - `sync-merge.js`: the field-by-field merge behind the 409 retry (see "Sync" below).
-  - `exercises.js` / `exercises-data.js`: the exercise library (5,632 catalogue exercises plus
+  - `exercises.js` / `exercises-data.js`: the exercise library (5,644 catalogue exercises plus
     user-defined ones). `exercises-data.js`, `instr/`, `exercise-names/` and `exercise-desc/` are
     generated from `catalogue/` by `scripts/catalogue/build.mjs`; never edit them by hand.
   - `api.js`: the only place that talks to the backend (`fetch` wrapper, session flows).

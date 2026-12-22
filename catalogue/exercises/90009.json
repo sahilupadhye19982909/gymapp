@@ -1,0 +1,26 @@
+{
+  "id": "90009",
+  "name": "strongman sandbag bear hug hold",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "upper back",
+  "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "core",
+    "glutes",
+    "lower back"
+  ],
+  "category": "isometric",
+  "hold": true,
+  "media": false,
+  "description": "Standing still with a heavy sandbag hugged to the chest. Builds the squeeze and the upper back strength that carries and loads need.",
+  "instructions": [
+    "Lift the bag to your lap, then hug it high on your chest.",
+    "Wrap your arms around it and lock your hands or wrists if you can reach.",
+    "Stand tall with your knees soft and your core braced.",
+    "Squeeze the bag hard and take short breaths.",
+    "Set the bag down before your grip gives out."
+  ],
+  "textSource": "opengym"
+}

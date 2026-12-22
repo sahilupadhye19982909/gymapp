@@ -1,0 +1,27 @@
+{
+  "id": "90010",
+  "name": "strongman sandbag one shoulder squat",
+  "bodyPart": "upper legs",
+  "equipment": "sandbag",
+  "target": "quads",
+  "secondaryMuscles": [
+    "glutes",
+    "hamstrings",
+    "core",
+    "obliques",
+    "upper back"
+  ],
+  "category": "strength",
+  "side": true,
+  "media": false,
+  "description": "A squat with the sandbag on one shoulder. The uneven load trains the legs and makes the trunk work to stay upright.",
+  "instructions": [
+    "Lift the bag onto one shoulder and hold it there with one or both arms.",
+    "Stand with your feet shoulder width apart and brace your core.",
+    "Sit down between your hips, keeping your chest up and your shoulders level.",
+    "Go as deep as you can without leaning to one side.",
+    "Drive through your whole foot to stand up.",
+    "Finish the set, then change shoulders."
+  ],
+  "textSource": "opengym"
+}

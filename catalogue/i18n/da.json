@@ -16894,5 +16894,41 @@
   },
   "0999": {
     "name": "et-bens lægløft med elastik"
+  },
+  "90001": {
+    "name": "strongman sandsæk over stang"
+  },
+  "90002": {
+    "name": "strongman sandsæk op på platform"
+  },
+  "90003": {
+    "name": "strongman sandsækkast i højden"
+  },
+  "90004": {
+    "name": "strongman sandsæk bær og læs"
+  },
+  "90005": {
+    "name": "strongman sandsæk op i skødet"
+  },
+  "90006": {
+    "name": "strongman clean med sandsæk"
+  },
+  "90007": {
+    "name": "strongman clean og pres med sandsæk"
+  },
+  "90008": {
+    "name": "strongman push press med sandsæk"
+  },
+  "90009": {
+    "name": "strongman bear hug-hold med sandsæk"
+  },
+  "90010": {
+    "name": "strongman squat med sandsæk på én skulder"
+  },
+  "90011": {
+    "name": "strongman sandsækbæring på én skulder"
+  },
+  "90012": {
+    "name": "strongman baglæns sandsæktræk"
   }
 }

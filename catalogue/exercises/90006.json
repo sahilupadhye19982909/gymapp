@@ -1,0 +1,26 @@
+{
+  "id": "90006",
+  "name": "strongman sandbag clean",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings",
+    "quadriceps",
+    "upper back",
+    "trapezius",
+    "biceps"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "Bringing a sandbag from the floor to the chest in one move. Builds power in the hips, back and arms.",
+  "instructions": [
+    "Stand over the bag with your feet shoulder width apart.",
+    "Hinge down and grip the sides or ends of the bag with a flat back.",
+    "Drive through your legs and pull the bag up close to your body.",
+    "Extend your hips hard, then dip under the bag and catch it on your chest and forearms.",
+    "Stand up tall.",
+    "Lower the bag to your thighs, then to the floor."
+  ],
+  "textSource": "opengym"
+}

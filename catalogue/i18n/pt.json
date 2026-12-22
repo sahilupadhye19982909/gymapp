@@ -16894,5 +16894,41 @@
   },
   "9999": {
     "name": "prancha com toque no joelho"
+  },
+  "90001": {
+    "name": "saco de areia por cima da barra (strongman)"
+  },
+  "90002": {
+    "name": "carregamento de saco de areia para a plataforma (strongman)"
+  },
+  "90003": {
+    "name": "lançamento de saco de areia em altura (strongman)"
+  },
+  "90004": {
+    "name": "transporte e carregamento de saco de areia (strongman)"
+  },
+  "90005": {
+    "name": "elevação de saco de areia ao colo (strongman)"
+  },
+  "90006": {
+    "name": "clean com saco de areia (strongman)"
+  },
+  "90007": {
+    "name": "clean e press com saco de areia (strongman)"
+  },
+  "90008": {
+    "name": "push press com saco de areia (strongman)"
+  },
+  "90009": {
+    "name": "sustentação de saco de areia em abraço de urso (strongman)"
+  },
+  "90010": {
+    "name": "agachamento com saco de areia num ombro (strongman)"
+  },
+  "90011": {
+    "name": "transporte de saco de areia num ombro (strongman)"
+  },
+  "90012": {
+    "name": "arrasto de saco de areia para trás (strongman)"
   }
 }

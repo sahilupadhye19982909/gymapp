@@ -26641,5 +26641,41 @@
       "Fes una pausa per un moment a la part superior, després baixa lentament el taló esquerre de tornada a la posició inicial.",
       "Repeteix amb el número de repeticions desitjat, després canvia a la cama dreta."
     ]
+  },
+  "90001": {
+    "name": "sac de sorra per sobre de la barra (strongman)"
+  },
+  "90002": {
+    "name": "càrrega de sac de sorra a la plataforma (strongman)"
+  },
+  "90003": {
+    "name": "llançament de sac de sorra en alçada (strongman)"
+  },
+  "90004": {
+    "name": "traginada i càrrega de sac de sorra (strongman)"
+  },
+  "90005": {
+    "name": "aixecament de sac de sorra a la falda (strongman)"
+  },
+  "90006": {
+    "name": "carregada amb sac de sorra (strongman)"
+  },
+  "90007": {
+    "name": "carregada i press amb sac de sorra (strongman)"
+  },
+  "90008": {
+    "name": "push press amb sac de sorra (strongman)"
+  },
+  "90009": {
+    "name": "manteniment de sac de sorra en abraçada d'ós (strongman)"
+  },
+  "90010": {
+    "name": "esquat amb sac de sorra en una espatlla (strongman)"
+  },
+  "90011": {
+    "name": "traginada amb sac de sorra en una espatlla (strongman)"
+  },
+  "90012": {
+    "name": "arrossegament de sac de sorra cap enrere (strongman)"
   }
 }

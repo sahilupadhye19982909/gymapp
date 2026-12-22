@@ -63,6 +63,9 @@ Open `exercises/<id>.json` (the browse pages link straight to it) and press the 
   name doesn't say so: a dumbbell fly lies on a bench, an inverted row hangs under a bar. A name
   with "bench", "incline", "pull-up" or "chin-up" already counts, so leave it out there. An
   equipment profile without that kit hides the exercise.
+- **media** (optional): `false` for an exercise that has no licensed picture. The app shows a neutral
+  tile instead, and people can add their own photo or video to it. Its id is 90001 or higher, clear
+  of the numbers the picture set uses. Leave it out for every exercise that has files in `media/`.
 - **machineKind**: required when the equipment is a machine (leverage machine, sled machine, smith
   machine, assisted), and only then. It names the machine you need, so an equipment profile can say
   "leg press yes, leg extension no": `leg-press` covers the lever and the 45° sled ones alike, a

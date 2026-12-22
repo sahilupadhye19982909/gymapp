@@ -1,0 +1,26 @@
+{
+  "id": "90002",
+  "name": "strongman sandbag load to platform",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings",
+    "quadriceps",
+    "upper back",
+    "lower back",
+    "core"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "Lifting a heavy sandbag from the floor onto a box or platform. Trains the legs, hips and back the way atlas stones do, with a softer grip.",
+  "instructions": [
+    "Stand over the bag with a sturdy platform or box right in front of you.",
+    "Squat down, wrap your arms under the bag and lift it to your lap.",
+    "Hug the bag to your chest and brace your core.",
+    "Drive your hips forward and stand up to lift the bag to platform height.",
+    "Push the bag onto the platform until it sits securely.",
+    "Bring it back to the floor under control and reset."
+  ],
+  "textSource": "opengym"
+}

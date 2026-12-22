@@ -64409,5 +64409,146 @@
       "Ripeti per il numero di ripetizioni desiderato, quindi passa alla gamba destra."
     ],
     "description": "Un sollevamento del polpaccio su una gamba con fascia elastica attorno al piede. Allena i polpacci."
+  },
+  "90001": {
+    "name": "strongman sacco di sabbia oltre la sbarra",
+    "instructions": [
+      "Sistema una sbarra o la traversa di uno yoke all'altezza del petto e mettiti vicino, rivolto verso di essa, con il sacco ai piedi.",
+      "Mettiti a cavallo del sacco, avvolgilo con le braccia e portalo in grembo.",
+      "Siediti indietro, abbraccia il sacco in alto sul petto e fai un respiro.",
+      "Spingi le anche in avanti e alzati bene dritto, facendo rotolare il sacco lungo il petto.",
+      "Spingi il sacco oltre la sbarra e lascialo cadere dall'altra parte.",
+      "Giraci attorno, o fattelo rimandare, e preparati per la ripetizione successiva."
+    ],
+    "description": "Una prova da gara: sollevare un sacco di sabbia pesante da terra e spingerlo oltre una sbarra all'altezza del petto circa. Sviluppa la spinta delle anche e la forza di tutto il corpo."
+  },
+  "90002": {
+    "name": "strongman caricamento del sacco di sabbia sulla piattaforma",
+    "instructions": [
+      "Stai sopra il sacco con una piattaforma o un box robusto subito davanti a te.",
+      "Accovacciati, passa le braccia sotto il sacco e portalo in grembo.",
+      "Abbraccia il sacco al petto e contrai il core.",
+      "Spingi le anche in avanti e alzati per portare il sacco all'altezza della piattaforma.",
+      "Spingi il sacco sulla piattaforma finché non è stabile.",
+      "Riportalo a terra con controllo e ricomincia."
+    ],
+    "description": "Sollevare un sacco di sabbia pesante da terra fino a un box o una piattaforma. Allena gambe, anche e schiena come le pietre di Atlas, ma con una presa più morbida."
+  },
+  "90003": {
+    "name": "strongman lancio del sacco di sabbia in altezza",
+    "instructions": [
+      "Libera lo spazio dietro di te e mettiti con le spalle alla sbarra, un passo davanti a essa.",
+      "Afferra il sacco con entrambe le mani e tieni i piedi più larghi delle spalle.",
+      "Fletti le anche e porta il sacco indietro tra le gambe con la schiena piatta.",
+      "Spingi le anche in avanti con uno scatto e fai salire il sacco a braccia tese.",
+      "Lascialo quando supera la testa, così vola in alto e all'indietro oltre la sbarra.",
+      "Fai un passo avanti mentre lo lasci e riprendi il sacco solo quando è atterrato."
+    ],
+    "description": "Far oscillare un sacco di sabbia più leggero tra le gambe e lanciarlo all'indietro oltre una sbarra alta. Sviluppa la potenza esplosiva delle anche."
+  },
+  "90004": {
+    "name": "strongman trasporto e caricamento del sacco di sabbia",
+    "instructions": [
+      "Metti il sacco alla partenza e una piattaforma alla fine del percorso.",
+      "Porta il sacco in grembo, poi abbraccialo in alto sul petto.",
+      "Cammina veloce a passi corti, tenendo il sacco stretto al corpo.",
+      "Fermati vicino alla piattaforma con i piedi ben piantati.",
+      "Spingi le anche in avanti e carica il sacco sulla piattaforma.",
+      "Se i sacchi sono più di uno, torna subito a prendere il successivo."
+    ],
+    "description": "Raccogliere un sacco di sabbia, trasportarlo lungo un percorso e caricarlo su una piattaforma. Una prova classica che allena insieme forza e resistenza."
+  },
+  "90005": {
+    "name": "strongman sollevamento del sacco di sabbia in grembo",
+    "instructions": [
+      "Mettiti a cavallo del sacco con i piedi appena all'esterno.",
+      "Fletti le anche, avvolgi il sacco con le braccia e afferralo da sotto.",
+      "Contrai il core, stringi forte il sacco e sollevalo oltre le ginocchia.",
+      "Siediti in uno squat basso e appoggia il sacco sulle cosce.",
+      "Fermati lì con il petto alto.",
+      "Riporta il sacco a terra con controllo."
+    ],
+    "description": "La prima metà di ogni sollevamento pesante con il sacco: da terra al grembo. Rinforza schiena e anche e insegna la presa da terra."
+  },
+  "90006": {
+    "name": "strongman girata con sacco di sabbia",
+    "instructions": [
+      "Stai sopra il sacco con i piedi alla larghezza delle spalle.",
+      "Fletti le anche e afferra i lati o le estremità del sacco con la schiena piatta.",
+      "Spingi con le gambe e tira il sacco verso l'alto vicino al corpo.",
+      "Estendi con forza le anche, poi scendi sotto il sacco e ricevilo su petto e avambracci.",
+      "Alzati bene dritto.",
+      "Abbassa il sacco sulle cosce, poi a terra."
+    ],
+    "description": "Portare un sacco di sabbia da terra al petto in un solo movimento. Sviluppa la potenza di anche, schiena e braccia."
+  },
+  "90007": {
+    "name": "strongman girata e distensione con sacco di sabbia",
+    "instructions": [
+      "Stai sopra il sacco e afferrane i lati o le estremità con la schiena piatta.",
+      "Spingi con le gambe e porta il sacco al petto.",
+      "Metti le mani sotto il sacco e contrai il core.",
+      "Spingi il sacco sopra la testa finché le braccia sono tese.",
+      "Tienilo fermo un momento con le costole basse.",
+      "Riportalo al petto, poi abbassalo a terra."
+    ],
+    "description": "Portare un sacco di sabbia al petto e spingerlo sopra la testa. Allena tutto il corpo, con spalle e tricipiti che completano il movimento."
+  },
+  "90008": {
+    "name": "strongman push press con sacco di sabbia",
+    "instructions": [
+      "Tieni il sacco sulla parte alta del petto con le mani sotto.",
+      "Stai con i piedi alla larghezza delle anche e contrai il core.",
+      "Scendi di pochi centimetri piegando le ginocchia, con il busto dritto.",
+      "Spingi forte con le gambe e porta il sacco sopra la testa.",
+      "Distendi le braccia con il sacco sopra il centro dei piedi.",
+      "Riportalo al petto con le ginocchia morbide."
+    ],
+    "description": "Spingere un sacco di sabbia sopra la testa con l'aiuto delle gambe. Permette a spalle e tricipiti di gestire più carico rispetto a una spinta rigorosa."
+  },
+  "90009": {
+    "name": "strongman tenuta del sacco di sabbia (abbraccio dell'orso)",
+    "instructions": [
+      "Porta il sacco in grembo, poi abbraccialo in alto sul petto.",
+      "Avvolgilo con le braccia e aggancia mani o polsi se ci arrivi.",
+      "Stai dritto con le ginocchia morbide e il core contratto.",
+      "Stringi forte il sacco e fai respiri brevi.",
+      "Posa il sacco prima che la presa ceda."
+    ],
+    "description": "Stare fermi in piedi con un sacco di sabbia pesante abbracciato al petto. Sviluppa la stretta e la forza della parte alta della schiena che servono nei trasporti e nei caricamenti."
+  },
+  "90010": {
+    "name": "strongman squat con sacco di sabbia su una spalla",
+    "instructions": [
+      "Porta il sacco su una spalla e tienilo fermo con una o entrambe le braccia.",
+      "Stai con i piedi alla larghezza delle spalle e contrai il core.",
+      "Scendi tra le anche tenendo il petto alto e le spalle allineate.",
+      "Scendi più che puoi senza inclinarti da un lato.",
+      "Spingi con tutto il piede per rialzarti.",
+      "Finisci la serie, poi cambia spalla."
+    ],
+    "description": "Uno squat con il sacco di sabbia su una spalla. Il carico asimmetrico allena le gambe e fa lavorare il tronco per restare dritto."
+  },
+  "90011": {
+    "name": "strongman trasporto del sacco di sabbia su una spalla",
+    "instructions": [
+      "Porta il sacco su una spalla e tienilo fermo con il braccio che lo avvolge.",
+      "Stai dritto, contrai il core e tieni le anche allineate.",
+      "Cammina a passi corti e regolari senza inclinarti dal lato opposto al sacco.",
+      "Se devi girare, fallo lentamente.",
+      "Abbassa il sacco a terra con controllo e cambia spalla."
+    ],
+    "description": "Camminare con un sacco di sabbia pesante su una spalla. Allena i lati del tronco, le anche e la parte alta della schiena."
+  },
+  "90012": {
+    "name": "strongman trascinamento del sacco di sabbia all'indietro",
+    "instructions": [
+      "Afferra con entrambe le mani le maniglie del sacco, o una cinghia fissata a esso.",
+      "Inclinati leggermente all'indietro con le braccia tese e la schiena piatta.",
+      "Piega le ginocchia e cammina all'indietro a passi corti e decisi.",
+      "Spingi con gli avampiedi e tieni il sacco in movimento.",
+      "Controlla che dietro di te sia libero e fermati alla fine della distanza."
+    ],
+    "description": "Trascinare un sacco di sabbia pesante a terra camminando all'indietro. Impegnativo per gambe e fiato."
   }
 }

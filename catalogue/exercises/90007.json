@@ -1,0 +1,26 @@
+{
+  "id": "90007",
+  "name": "strongman sandbag clean and press",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "front delts",
+  "secondaryMuscles": [
+    "triceps",
+    "glutes",
+    "quadriceps",
+    "upper back",
+    "core"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "Cleaning a sandbag to the chest and pressing it overhead. Trains the whole body, with the shoulders and triceps doing the finish.",
+  "instructions": [
+    "Stand over the bag and grip its sides or ends with a flat back.",
+    "Drive through your legs and clean the bag to your chest.",
+    "Get your hands under the bag and brace your core.",
+    "Press the bag overhead until your arms are straight.",
+    "Hold it steady for a moment with your ribs down.",
+    "Bring it back to your chest, then lower it to the floor."
+  ],
+  "textSource": "opengym"
+}

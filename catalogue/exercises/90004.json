@@ -1,0 +1,27 @@
+{
+  "id": "90004",
+  "name": "strongman sandbag carry and load",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "quadriceps",
+    "hamstrings",
+    "upper back",
+    "core",
+    "forearms"
+  ],
+  "category": "strength",
+  "track": "distance",
+  "media": false,
+  "description": "Picking up a sandbag, carrying it over a course and loading it onto a platform. A classic event that trains strength and conditioning together.",
+  "instructions": [
+    "Set the bag at the start and a platform at the end of your course.",
+    "Lift the bag to your lap, then hug it high on your chest.",
+    "Walk fast with short steps, keeping the bag tight to your body.",
+    "Stop close to the platform with your feet set.",
+    "Drive your hips forward and push the bag onto the platform.",
+    "For several bags, go straight back for the next one."
+  ],
+  "textSource": "opengym"
+}

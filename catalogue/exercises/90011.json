@@ -1,0 +1,26 @@
+{
+  "id": "90011",
+  "name": "strongman sandbag one shoulder carry",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "obliques",
+  "secondaryMuscles": [
+    "core",
+    "glutes",
+    "trapezius",
+    "upper back",
+    "quadriceps"
+  ],
+  "category": "strength",
+  "track": "distance",
+  "media": false,
+  "description": "Walking with a heavy sandbag on one shoulder. Trains the sides of the trunk, the hips and the upper back.",
+  "instructions": [
+    "Lift the bag onto one shoulder and hold it there with your arm wrapped over it.",
+    "Stand tall, brace your core and level your hips.",
+    "Walk with short, steady steps and do not lean away from the bag.",
+    "Turn slowly if you have to turn.",
+    "Lower the bag to the floor under control and change shoulders."
+  ],
+  "textSource": "opengym"
+}

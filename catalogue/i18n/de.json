@@ -26645,5 +26645,41 @@
       "Halte oben kurz inne und senk die linke Ferse dann langsam wieder in die Ausgangsposition ab.",
       "Mach so viele Wiederholungen wie gewünscht und wechsle dann zum rechten Bein."
     ]
+  },
+  "90001": {
+    "name": "Strongman Sandsack über die Stange"
+  },
+  "90002": {
+    "name": "Strongman Sandsack auf die Plattform laden"
+  },
+  "90003": {
+    "name": "Strongman Sandsack-Hochwurf"
+  },
+  "90004": {
+    "name": "Strongman Sandsack tragen und laden"
+  },
+  "90005": {
+    "name": "Strongman Sandsack auf den Schoß heben"
+  },
+  "90006": {
+    "name": "Strongman Umsetzen mit Sandsack"
+  },
+  "90007": {
+    "name": "Strongman Umsetzen und Drücken mit Sandsack"
+  },
+  "90008": {
+    "name": "Strongman Schwungdrücken mit Sandsack"
+  },
+  "90009": {
+    "name": "Strongman Sandsack-Halten (Bärenumarmung)"
+  },
+  "90010": {
+    "name": "Strongman Kniebeuge mit Sandsack auf einer Schulter"
+  },
+  "90011": {
+    "name": "Strongman Sandsack-Tragen auf einer Schulter"
+  },
+  "90012": {
+    "name": "Strongman Sandsack rückwärts ziehen"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "id": "90012",
+  "name": "strongman sandbag backward drag",
+  "bodyPart": "upper legs",
+  "equipment": "sandbag",
+  "target": "quads",
+  "secondaryMuscles": [
+    "glutes",
+    "calves",
+    "upper back",
+    "forearms",
+    "core"
+  ],
+  "category": "strength",
+  "track": "distance",
+  "media": false,
+  "description": "Dragging a heavy sandbag along the ground while walking backwards. Hard on the legs and lungs.",
+  "instructions": [
+    "Grip the handles of the bag, or a strap fixed to it, with both hands.",
+    "Lean back slightly with straight arms and a flat back.",
+    "Bend your knees and walk backwards with short, strong steps.",
+    "Push through the balls of your feet and keep the bag moving.",
+    "Check that the way behind you is clear, and stop at the end of your distance."
+  ],
+  "textSource": "opengym"
+}

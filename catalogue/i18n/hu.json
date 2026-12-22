@@ -26632,5 +26632,41 @@
       "Tarts egy rövid szünetet a mozdulat tetején, majd lassan engedd vissza a bal sarkadat a kiindulási helyzetbe.",
       "Ismételd a kívánt ismétlésszámban, majd válts a jobb lábra."
     ]
+  },
+  "90001": {
+    "name": "strongman homokzsák átemelése rúd felett"
+  },
+  "90002": {
+    "name": "strongman homokzsák felrakása emelvényre"
+  },
+  "90003": {
+    "name": "strongman homokzsák magasba dobás"
+  },
+  "90004": {
+    "name": "strongman homokzsák cipelés és felrakás"
+  },
+  "90005": {
+    "name": "strongman homokzsák ölbe emelés"
+  },
+  "90006": {
+    "name": "strongman homokzsák felvétel"
+  },
+  "90007": {
+    "name": "strongman homokzsák felvétel és nyomás"
+  },
+  "90008": {
+    "name": "strongman homokzsák lökőnyomás"
+  },
+  "90009": {
+    "name": "strongman homokzsák tartás medveölelésben"
+  },
+  "90010": {
+    "name": "strongman homokzsák guggolás egy vállon"
+  },
+  "90011": {
+    "name": "strongman homokzsák cipelés egy vállon"
+  },
+  "90012": {
+    "name": "strongman homokzsák húzás hátrafelé"
   }
 }

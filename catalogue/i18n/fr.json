@@ -26969,5 +26969,41 @@
       "Marque une pause en haut, puis abaisse lentement ton talon gauche pour revenir à la position de départ.",
       "Répète le nombre de répétitions souhaité, puis passe à la jambe droite."
     ]
+  },
+  "90001": {
+    "name": "strongman sac de sable par-dessus la barre"
+  },
+  "90002": {
+    "name": "strongman chargement de sac de sable sur plateforme"
+  },
+  "90003": {
+    "name": "strongman lancer de sac de sable en hauteur"
+  },
+  "90004": {
+    "name": "strongman marche et chargement avec sac de sable"
+  },
+  "90005": {
+    "name": "strongman levée de sac de sable sur les cuisses"
+  },
+  "90006": {
+    "name": "strongman épaulé avec sac de sable"
+  },
+  "90007": {
+    "name": "strongman épaulé et développé avec sac de sable"
+  },
+  "90008": {
+    "name": "strongman développé avec élan au sac de sable"
+  },
+  "90009": {
+    "name": "strongman maintien du sac de sable en étreinte"
+  },
+  "90010": {
+    "name": "strongman squat avec sac de sable sur une épaule"
+  },
+  "90011": {
+    "name": "strongman marche avec sac de sable sur une épaule"
+  },
+  "90012": {
+    "name": "strongman traction de sac de sable à reculons"
   }
 }

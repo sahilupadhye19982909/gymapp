@@ -1,0 +1,26 @@
+{
+  "id": "90005",
+  "name": "strongman sandbag lap lift",
+  "bodyPart": "full body",
+  "equipment": "sandbag",
+  "target": "glutes",
+  "secondaryMuscles": [
+    "hamstrings",
+    "quadriceps",
+    "lower back",
+    "upper back",
+    "forearms"
+  ],
+  "category": "strength",
+  "media": false,
+  "description": "The first half of every heavy sandbag lift: from the floor to your lap. Builds the back and hips and teaches the pick.",
+  "instructions": [
+    "Straddle the bag with your feet just outside it.",
+    "Hinge down, wrap your arms around the bag and grip underneath it.",
+    "Brace, then squeeze the bag tight and lift it past your knees.",
+    "Sit back into a low squat and rest the bag on your thighs.",
+    "Pause there with your chest up.",
+    "Lower the bag to the floor under control."
+  ],
+  "textSource": "opengym"
+}

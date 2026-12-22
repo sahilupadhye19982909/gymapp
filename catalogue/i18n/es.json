@@ -26642,5 +26642,41 @@
       "Haz una pausa por un momento en la parte superior, luego baja lentamente el talón izquierdo de vuelta a la posición inicial.",
       "Repite el número de repeticiones deseado, luego cambia a la pierna derecha."
     ]
+  },
+  "90001": {
+    "name": "saco de arena por encima de la barra (strongman)"
+  },
+  "90002": {
+    "name": "carga de saco de arena a la plataforma (strongman)"
+  },
+  "90003": {
+    "name": "lanzamiento de saco de arena en altura (strongman)"
+  },
+  "90004": {
+    "name": "acarreo y carga de saco de arena (strongman)"
+  },
+  "90005": {
+    "name": "levantamiento de saco de arena al regazo (strongman)"
+  },
+  "90006": {
+    "name": "cargada con saco de arena (strongman)"
+  },
+  "90007": {
+    "name": "cargada y press con saco de arena (strongman)"
+  },
+  "90008": {
+    "name": "push press con saco de arena (strongman)"
+  },
+  "90009": {
+    "name": "sostén de saco de arena en abrazo de oso (strongman)"
+  },
+  "90010": {
+    "name": "sentadilla con saco de arena en un hombro (strongman)"
+  },
+  "90011": {
+    "name": "acarreo con saco de arena en un hombro (strongman)"
+  },
+  "90012": {
+    "name": "arrastre de saco de arena hacia atrás (strongman)"
   }
 }

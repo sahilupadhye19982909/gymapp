@@ -27165,5 +27165,41 @@
       "Faça uma breve pausa no alto e depois abaixe lentamente o calcanhar esquerdo até a posição inicial.",
       "Repita pelo número desejado de repetições e depois troque para a perna direita."
     ]
+  },
+  "90001": {
+    "name": "saco de areia por cima da barra strongman"
+  },
+  "90002": {
+    "name": "carregamento de saco de areia na plataforma strongman"
+  },
+  "90003": {
+    "name": "arremesso de saco de areia em altura strongman"
+  },
+  "90004": {
+    "name": "caminhada e carregamento de saco de areia strongman"
+  },
+  "90005": {
+    "name": "levantamento de saco de areia ao colo strongman"
+  },
+  "90006": {
+    "name": "clean com saco de areia strongman"
+  },
+  "90007": {
+    "name": "clean e desenvolvimento com saco de areia strongman"
+  },
+  "90008": {
+    "name": "push press com saco de areia strongman"
+  },
+  "90009": {
+    "name": "sustentação de saco de areia em abraço de urso strongman"
+  },
+  "90010": {
+    "name": "agachamento com saco de areia em um ombro strongman"
+  },
+  "90011": {
+    "name": "caminhada com saco de areia em um ombro strongman"
+  },
+  "90012": {
+    "name": "arrasto de saco de areia de costas strongman"
   }
 }

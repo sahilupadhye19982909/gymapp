@@ -26632,5 +26632,41 @@
       "Tepe noktasında bir an duraklayın, ardından sol topuğunuzu yavaşça başlangıç ​​pozisyonuna indirin.",
       "İstenilen tekrar sayısı kadar tekrarlayın, ardından sağ bacağa geçin."
     ]
+  },
+  "90001": {
+    "name": "strongman kum torbasını bar üzerinden aşırma"
+  },
+  "90002": {
+    "name": "strongman kum torbasını platforma yükleme"
+  },
+  "90003": {
+    "name": "strongman kum torbası yükseğe atış"
+  },
+  "90004": {
+    "name": "strongman kum torbası taşıma ve yükleme"
+  },
+  "90005": {
+    "name": "strongman kum torbasını kucağa kaldırma"
+  },
+  "90006": {
+    "name": "strongman kum torbası clean"
+  },
+  "90007": {
+    "name": "strongman kum torbası clean and press"
+  },
+  "90008": {
+    "name": "strongman kum torbası push press"
+  },
+  "90009": {
+    "name": "strongman kum torbası ayı sarılışı bekleme"
+  },
+  "90010": {
+    "name": "strongman tek omuzda kum torbası squat"
+  },
+  "90011": {
+    "name": "strongman tek omuzda kum torbası taşıma"
+  },
+  "90012": {
+    "name": "strongman kum torbasını geri geri sürükleme"
   }
 }
